@@ -36,3 +36,14 @@ test('the Wroffy connector ships with the release but its private state does not
     assert_true(is_file(BASE_PATH . '/app/Vendor/wroffy-connector/autoload.php'));
     assert_true(str_contains((string) file_get_contents(BASE_PATH . '/.gitignore'), '/storage/wroffy/'));
 });
+
+test('local, test and CI addresses are never reported to the portal', function (): void {
+    foreach (['localhost', '127.0.0.1', 'beta.example.test', 'shop.local', 'dev.localhost', 'www.example.com', 'example.com'] as $host) {
+        assert_true(Wroffy::isLocalHost($host), "$host is local");
+    }
+    foreach (['styleiin.wroffy.online', 'shypl.in', 'styleiingroup.com', 'www.styleiin.com'] as $host) {
+        assert_false(Wroffy::isLocalHost($host), "$host is reported");
+    }
+    assert_false(Wroffy::$enabled, 'the test run itself never contacts the portal');
+    assert_false(Wroffy::shouldReport());
+});

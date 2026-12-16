@@ -19,6 +19,9 @@ use App\Core\Config;
 use App\Core\DB;
 use App\Core\Session;
 
+// A test run must never register fake sites (localhost, *.test) with the real Wroffy portal.
+App\Services\Wroffy::$enabled = false;
+
 $GLOBALS['__tests'] = [];
 $GLOBALS['__assertions'] = 0;
 

@@ -37,6 +37,15 @@ final class Wroffy
     /** @var array<string, Connector> one connector per site key */
     private static array $connectors = [];
 
+    /**
+     * Host names that are never reported: local development, test fixtures
+     * and CI. Matched against the site's own address.
+     */
+    private const LOCAL_HOSTS = ['localhost', '127.0.0.1', '::1', '[::1]', '*.localhost', '*.test', '*.local', '*.example', '*.invalid', 'example.com', 'example.org', 'example.net', '*.example.com', '*.example.org', '*.example.net'];
+
+    /** Tests switch this off so a test run never contacts the real portal. */
+    public static bool $enabled = true;
+
     /** For tests: another portal address and work folder (null = the real ones). */
     public static ?string $portalOverride = null;
     public static ?string $workDirOverride = null;
@@ -127,7 +136,7 @@ final class Wroffy
     public static function countVisit(Response $response): void
     {
         try {
-            if (!Installation::installed() || $response->status >= 300) {
+            if (!self::shouldReport() || $response->status >= 300) {
                 return;
             }
             $path = (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH);
@@ -154,12 +163,33 @@ final class Wroffy
     public static function maybeHeartbeat(): void
     {
         try {
-            if (!Installation::installed() || (string) config('app.url') === '') {
+            if (!self::shouldReport()) {
                 return;
             }
             self::connector()->maybeHeartbeat();
         } catch (Throwable $e) {
             ErrorHandler::report($e);
         }
+    }
+
+    /** True when this site should talk to the portal: installed, with a real public address. */
+    public static function shouldReport(): bool
+    {
+        if (!self::$enabled || !Installation::installed()) {
+            return false;
+        }
+        $host = strtolower((string) parse_url((string) config('app.url'), PHP_URL_HOST));
+        return $host !== '' && !self::isLocalHost($host);
+    }
+
+    public static function isLocalHost(string $host): bool
+    {
+        $host = strtolower(trim($host));
+        foreach (self::LOCAL_HOSTS as $pattern) {
+            if (fnmatch($pattern, $host)) {
+                return true;
+            }
+        }
+        return false;
     }
 }
