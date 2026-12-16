@@ -25,7 +25,8 @@ if (PHP_SAPI === 'cli-server') {
 $router = new Router();
 (require dirname(__DIR__) . '/app/routes.php')($router);
 
-(new Kernel($router))->handle(Request::capture())->send();
+$response = (new Kernel($router))->handle(Request::capture());
+$response->send();
 
 // Notifications and other follow-up work run after the visitor has their
 // response, so a slow mail server never slows a form submission.
@@ -38,3 +39,8 @@ if (function_exists('fastcgi_finish_request')) {
     @flush();
 }
 App\Services\LeadCapture::runDeferred();
+
+// Wroffy portal (sites.wroffy.online): count this page view and send the
+// heartbeat when due. Both are cheap and never throw.
+App\Services\Wroffy::countVisit($response);
+App\Services\Wroffy::maybeHeartbeat();

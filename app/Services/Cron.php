@@ -51,6 +51,8 @@ final class Cron
             'clean expired sessions and limits' => [self::class, 'cleanup'],
             'scheduled backup' => [Backups::class, 'runScheduled'],
             'retry leads for Deskzo CRM' => [Deskzo::class, 'retryDue'],
+            // So a site with no visitors still shows as online in the Wroffy portal.
+            'Wroffy portal heartbeat' => [Wroffy::class, 'maybeHeartbeat'],
         ];
         foreach ($jobs as $name => $job) {
             try {

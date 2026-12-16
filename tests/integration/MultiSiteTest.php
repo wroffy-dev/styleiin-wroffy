@@ -212,7 +212,13 @@ test('the switcher moves the admin to another site\'s database', function () use
         $res = dispatch($on('localhost', 'GET', '/admin/sites/beta'));
         assert_same(200, $res->status);
         assert_contains('beta.example.test', $res->body);
-        assert_not_contains((string) config('database.password') ?: 'no-password-set', $res->body, 'the database password is never shown');
+        $password = (string) config('database.password');
+        assert_true((bool) preg_match('/<input[^>]*name="db_pass"[^>]*>/', $res->body, $field), 'the password field is on the form');
+        assert_contains('value=""', $field[0], 'the database password field is always empty');
+        if ($password !== '' && $password !== (string) config('database.username')) {
+            // Where the password is also the user name (CI: root / root) the name may rightly be shown.
+            assert_not_contains($password, $res->body, 'the database password is never shown');
+        }
         Sites::activate('main');
         assert_same(200, dispatch($on('localhost', 'GET', '/admin/sites/new'))->status);
         Sites::activate('main');
@@ -304,7 +310,8 @@ test('adding a site prepares its own database and refuses shared or foreign ones
         assert_same('main', Sites::current(), 'the admin is back on the primary database');
         assert_true((int) $pdo->query("SELECT COUNT(*) FROM users WHERE id = " . (int) $boss['id'])->fetchColumn() === 1, 'staff copied');
         assert_same(1, (int) $pdo->query('SELECT COUNT(*) FROM countries')->fetchColumn(), 'one market');
-        assert_same('{"company_name":"Gamma Ltd"}', (string) $pdo->query("SELECT settings FROM countries")->fetchColumn(), 'no invented contact details');
+        // Compared decoded: a MySQL JSON column hands it back re-formatted ({"company_name": "Gamma Ltd"}).
+        assert_same(['company_name' => 'Gamma Ltd'], json_decode((string) $pdo->query("SELECT settings FROM countries")->fetchColumn(), true), 'no invented contact details');
         assert_contains('Gamma Ltd', (string) $pdo->query("SELECT data FROM settings WHERE `group` = 'website'")->fetchColumn());
         assert_true(is_dir(BASE_PATH . '/storage/sites/gamma/uploads'), 'own upload folder');
 

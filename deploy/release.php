@@ -29,14 +29,14 @@ $out = $argv[1] ?? $root . '/deploy/dist/styleiin-release-' . date('Ymd-His') . 
 /** Paths (relative, with /) that are left out, with everything under them. */
 const SKIP = [
     '.git', '.github', '.gitignore', '.phpunit.cache', 'tests', 'docs', 'deploy/site-packages', 'deploy/dist',
-    'storage/installed.php', 'storage/install.lock', 'storage/sites',
+    'storage/installed.php', 'storage/install.lock', 'storage/sites', 'storage/wroffy',
 ];
 /** Storage folders that ship empty (only their .gitkeep). */
 const EMPTY_DIRS = ['storage/uploads', 'storage/logs', 'storage/cache', 'storage/backups', 'storage/sessions'];
 /** The only dotfiles that ship. */
 const DOTFILES = ['.htaccess', '.user.ini', '.gitkeep'];
 /** Refused in the finished ZIP whatever the reason they got in. */
-const FORBIDDEN = '#(^|/)(installed\.php|install\.lock|\.env[^/]*|\.git/|[^/]+\.log|backup-[^/]+\.zip|dev-credentials[^/]*|\.devpw)$|^(?!database/migrations/).*\.sql$|^storage/(sites|uploads|backups|logs|sessions|cache)/(?!\.gitkeep$)#';
+const FORBIDDEN = '#(^|/)(installed\.php|install\.lock|\.env[^/]*|\.git/|[^/]+\.log|backup-[^/]+\.zip|dev-credentials[^/]*|\.devpw)$|^(?!database/migrations/).*\.sql$|^storage/(sites|wroffy|uploads|backups|logs|sessions|cache)/(?!\.gitkeep$)#';
 
 $keep = static function (string $rel): bool {
     foreach (SKIP as $s) {
