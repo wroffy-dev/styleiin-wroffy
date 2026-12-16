@@ -555,6 +555,22 @@ final class Blocks
                     ['map_url', 'url', 'Map link (optional)', ''],
                 ],
             ],
+            'marquee' => [
+                'label' => 'Scrolling strip', 'group' => 'Content', 'icon' => 'arrow-right',
+                'description' => 'A thin strip of short points with icons that scrolls sideways. It pauses on hover and stays still for visitors who prefer less motion.',
+                'fields' => [
+                    ['label', 'text', 'Name for screen readers', 'Highlights', ['max' => 80, 'help' => 'Read out instead of the moving text, e.g. "Why choose us".']],
+                    ['speed', 'select', 'Speed', 'normal', ['choices' => ['slow' => 'Slow', 'normal' => 'Normal', 'fast' => 'Fast']]],
+                    ['items', 'repeater', 'Points', [
+                        ['icon' => 'check', 'text' => '[Short point]'],
+                        ['icon' => 'check', 'text' => '[Short point]'],
+                        ['icon' => 'check', 'text' => '[Short point]'],
+                    ], ['fields' => [
+                        ['icon', 'icon', 'Icon', 'check'],
+                        ['text', 'text', 'Text', '', ['max' => 80]],
+                    ]]],
+                ],
+            ],
             'spacer' => [
                 'label' => 'Spacer / divider', 'group' => 'Layout', 'icon' => 'minus',
                 'description' => 'Vertical space, optionally with a line.',
