@@ -1,0 +1,81 @@
+/* =========================================================================
+   Theme layer: corporate-group (Styleiin Group) — editorial.
+   Loaded after site.css when Website settings → Theme selects it. Colours,
+   fonts and radii still come from Brand & design (CSS variables); this file
+   only shapes components. Mood: navy, white, metallic grey; serif display
+   type, hairline rules, square edges, generous whitespace, little shadow.
+   ========================================================================= */
+:root {
+  --surface: color-mix(in srgb, var(--accent2) 16%, var(--bg));
+  --shadow: none;
+  --shadow-lg: 0 24px 48px rgb(10 26 51 / .14);
+  --header-h: 84px;
+  --rule: color-mix(in srgb, var(--accent1) 55%, transparent);
+  /* Small text needs 4.5:1 (WCAG AA): the metallic grey alone is too light on white, so it is deepened with the text colour. */
+  --eyebrow-ink: color-mix(in srgb, var(--accent1) 55%, var(--text));
+}
+.cms-section.preset-dark { --eyebrow-ink: var(--accent2); }
+
+/* Type: large, quiet serif display; sans body. */
+h1, h2, h3 { letter-spacing: -.01em; }
+h1, .hero-title { font-size: var(--s-h, clamp(2.6rem, 6vw, 4.75rem)); line-height: 1.04; }
+h2 { font-size: clamp(1.9rem, 3.6vw, 3rem); }
+h3 { font-family: var(--font-body); font-weight: 600; font-size: 1.125rem; letter-spacing: 0; }
+.hero-text, .section-intro { font-size: 1.15rem; color: var(--muted); max-width: 38rem; }
+.prose p { max-width: 42rem; }
+
+/* Eyebrow: tracked small caps behind a short metallic rule. */
+.eyebrow { display: inline-flex; align-items: center; gap: .75rem; font-weight: 600; letter-spacing: .22em; font-size: .8rem; color: var(--s-accent, var(--eyebrow-ink)); }
+.eyebrow::before { content: ""; width: 2.5rem; height: 1px; background: currentColor; }
+.align-center .eyebrow::after, .section-head.align-center .eyebrow::after { content: ""; width: 2.5rem; height: 1px; background: currentColor; }
+
+
+/* Section heads open with a hairline, like a page of a report. */
+.section-head:not(.align-center) { border-top: 1px solid var(--rule); padding-top: 1.75rem; }
+
+/* Buttons: square, tracked, no glow. */
+.btn { text-transform: uppercase; letter-spacing: .1em; font-size: .8rem; font-weight: 600; padding: .95rem 1.6rem; }
+.btn:hover { transform: none; }
+.btn-primary { box-shadow: none; }
+.btn-primary:hover { filter: none; background: var(--secondary); }
+.btn-secondary { border-width: 1px; }
+.btn-lg { padding: 1.1rem 2rem; font-size: .85rem; }
+.text-link { letter-spacing: .04em; border-bottom: 1px solid currentColor; padding-bottom: 2px; }
+.text-link:hover { text-decoration: none; }
+
+/* Cards: hairline frames, no lift. */
+.card, .image-card, .icon-card, .post-card, .product-card, .cta-card { box-shadow: none; border-color: var(--border); }
+.icon-card:hover, .image-card:hover, .post-card:hover, .product-card:hover { transform: none; box-shadow: none; border-color: var(--text); }
+.feature { padding: 2rem 0; border-top: 1px solid var(--border); border-radius: 0; }
+.features.style-cards .feature, .features.style-bordered .feature { padding: 2rem; }
+.feature-icon { border-radius: 0; }
+
+/* Header and navigation. */
+.site-header { border-bottom-color: var(--border); }
+.main-nav > ul > li > a { font-size: .82rem; letter-spacing: .08em; text-transform: uppercase; font-weight: 500; border-radius: 0; }
+.main-nav > ul > li > a:hover, .main-nav > ul > li > a.active { background: none; color: var(--brand); box-shadow: inset 0 -1px 0 currentColor; }
+.logo { font-family: var(--font-heading); font-weight: 500; letter-spacing: .01em; }
+
+/* Sections. */
+.cms-section.preset-gradient { background: var(--s-bg, linear-gradient(180deg, var(--surface), var(--bg))); }
+.cms-section.preset-dark { --muted: #a9b3c3; }
+.page-hero { background: var(--surface); border-bottom: 1px solid var(--border); }
+
+/* Figures read like a financial statement. */
+.stat { text-align: left; border-left: 1px solid var(--rule); padding-left: 1.25rem; }
+.stat dd { font-weight: 400; color: var(--s-accent, var(--text)); letter-spacing: -.02em; font-size: clamp(2.4rem, 4.5vw, 3.4rem); }
+.stat dt { font-size: .78rem; text-transform: uppercase; letter-spacing: .14em; }
+
+/* Calls to action: solid navy panel, never a gradient. */
+.cta { background: var(--secondary); border-radius: 0; text-align: left; }
+.cta p { margin-left: 0; }
+.cta .btn-row { justify-content: flex-start; }
+
+/* Footer. */
+.site-footer { font-size: .9rem; }
+.footer-title { letter-spacing: .2em; font-weight: 600; }
+.footer-bottom { border-top-color: rgb(255 255 255 / .14); letter-spacing: .02em; }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn, .icon-card, .image-card { transition: none; }
+}

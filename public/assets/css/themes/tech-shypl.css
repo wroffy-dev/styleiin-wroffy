@@ -1,0 +1,65 @@
+/* =========================================================================
+   Theme layer: tech-shypl (Styleiin Hon Yu / SHYPL) — engineering innovation.
+   Loaded after site.css when Website settings → Theme selects it. Colours,
+   fonts and radii come from Brand & design; this file shapes components.
+   Mood: charcoal, silver and white with a controlled teal accent; geometric
+   headlines, crisp outlines, technical dark sections. Teal marks actions
+   and key figures only — never large backgrounds.
+   ========================================================================= */
+:root {
+  --surface: color-mix(in srgb, var(--accent1) 16%, var(--bg));
+  --shadow: 0 1px 2px rgb(30 34 38 / .06);
+  --shadow-lg: 0 20px 44px rgb(30 34 38 / .18);
+  --line: color-mix(in srgb, var(--accent1) 60%, transparent);
+}
+
+/* Type: geometric, slightly tight. */
+h1, h2 { letter-spacing: -.03em; }
+h1, .hero-title { font-size: var(--s-h, clamp(2.4rem, 5.4vw, 4.2rem)); line-height: 1.04; }
+h2 { font-size: clamp(1.75rem, 3.2vw, 2.6rem); }
+.hero-text, .section-intro { font-size: 1.125rem; color: var(--muted); }
+
+/* Eyebrow: teal dot and tracked caps. */
+.eyebrow { display: inline-flex; align-items: center; gap: .55rem; letter-spacing: .16em; font-size: .8rem; font-weight: 600; color: var(--s-accent, var(--brand)); }
+.eyebrow::before { content: ""; width: .45rem; height: .45rem; border-radius: 50%; background: currentColor; }
+
+/* Buttons: precise, small radius; secondary is charcoal outline. */
+.btn { font-weight: 600; letter-spacing: .01em; }
+.btn:hover { transform: none; }
+.btn-primary { box-shadow: none; }
+.btn-primary:hover { filter: brightness(.9); }
+.btn-secondary { color: var(--s-accent, var(--text)); border-width: 1px; border-color: var(--line); }
+.btn-secondary:hover { border-color: var(--brand); color: var(--brand); background: transparent; }
+.preset-dark .btn-secondary { color: #fff; border-color: rgb(255 255 255 / .35); }
+.preset-dark .btn-secondary:hover { border-color: #fff; color: #fff; }
+
+/* Cards: silver outlines; teal edge on hover. */
+.card, .image-card, .icon-card, .post-card, .product-card, .cta-card { box-shadow: var(--shadow); border-color: var(--border); }
+.icon-card:hover, .image-card:hover, .post-card:hover, .product-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); border-color: var(--brand); }
+
+/* Header. */
+.main-nav > ul > li > a { font-weight: 500; }
+.main-nav > ul > li > a:hover, .main-nav > ul > li > a.active { background: none; color: var(--brand); }
+
+/* Sections: dark technical panels with fine diagonal hatching. */
+.cms-section.preset-dark { background-image: repeating-linear-gradient(135deg, rgb(255 255 255 / .025) 0 1px, transparent 1px 14px); --muted: #aab1b9; --s-accent: color-mix(in srgb, var(--brand) 70%, #fff); }
+.cms-section.preset-gradient { background: var(--s-bg, linear-gradient(180deg, var(--surface), var(--bg))); }
+.cms-section.preset-brand { background: var(--s-bg, var(--secondary)); }
+.page-hero { background: var(--surface); border-bottom: 1px solid var(--border); }
+
+/* Figures: teal values, silver captions. */
+.stat dd { color: var(--s-accent, var(--brand)); font-weight: 600; }
+.stat dt { letter-spacing: .04em; }
+
+/* Calls to action: charcoal, teal action. */
+.cta { background: var(--secondary); }
+.cta .btn-primary { background: var(--brand); color: #fff; }
+.cta .btn-secondary { border-color: rgb(255 255 255 / .35); color: #fff; }
+
+/* Footer. */
+.site-footer { border-top: 2px solid var(--brand); }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn, .icon-card, .image-card, .post-card, .product-card { transition: none; }
+  .icon-card:hover, .image-card:hover, .post-card:hover, .product-card:hover { transform: none; }
+}

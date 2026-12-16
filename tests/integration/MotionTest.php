@@ -1,0 +1,133 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Builder\Layout;
+use App\Builder\Renderer;
+use App\Cms\Ui;
+use App\Core\DB;
+use App\Services\Settings;
+
+/** Render one element (widget or block.*) the way the site, or the editor, does. */
+$renderOne = static function (string $type, array $settings, bool $editor = false): string {
+    $layout = Layout::normalize(['elements' => [['type' => 'container', 'children' => [['type' => $type, 'settings' => $settings]]]]]);
+    return Renderer::render($layout, ['editor' => $editor])['html'];
+};
+
+test('headline motion keeps the headline text intact, escaped and written once', function (): void {
+    $plain = Ui::motionHeading('Parts & <precision> made', false);
+    assert_same('Parts &amp; &lt;precision&gt; made', $plain, 'no motion: just the escaped text');
+
+    $words = Ui::motionHeading('Parts & precision made', true);
+    assert_same(4, substr_count($words, 'class="rw-i"'), 'one mask per word');
+    assert_contains('style="--i:3"', $words);
+    assert_same('Parts &amp; precision made', strip_tags($words), 'the text is unchanged once the tags are removed');
+
+    $moving = Ui::motionHeading('Decorative and precision components', true, 'precision');
+    assert_same(1, substr_count(strip_tags($moving), 'precision'), 'the phrase is written once');
+    assert_contains('<span class="hm">precision</span>', $moving, 'the phrase is highlighted, not scrolled');
+    assert_not_contains('hm-track', $moving, 'no scrolling copy: it was cut off mid-word and could not be paused');
+    assert_same('Decorative and precision components', strip_tags($moving));
+
+    $phrase = Ui::motionHeading('Made in India since 2003', false, 'India since');
+    assert_same(1, substr_count($phrase, 'class="hm"'), 'a phrase of several words is highlighted as one');
+
+    $missing = Ui::motionHeading('Decorative components', true, 'precision');
+    assert_not_contains('class="hm"', $missing, 'a moving word that is not in the headline is ignored');
+    assert_same('Decorative components', strip_tags($missing));
+});
+
+test('the hero block uses headline motion only when it is asked for', function () use ($renderOne): void {
+    $on = $renderOne('block.hero', ['layout' => 'content', 'heading' => 'Built with precision', 'heading_motion' => 'words', 'moving_word' => 'precision']);
+    assert_contains('class="hero-title" data-reveal', $on);
+    assert_contains('class="hm"', $on);
+
+    $off = $renderOne('block.hero', ['layout' => 'content', 'heading' => 'Built with precision']);
+    assert_not_contains('data-reveal', $off);
+    assert_not_contains('class="rw', $off);
+    assert_contains('>Built with precision</', $off);
+});
+
+test('the spotlight feature grid shows every item without JavaScript; other styles are unchanged', function () use ($renderOne): void {
+    $items = [
+        ['icon' => 'box', 'title' => 'First partner', 'text' => 'What the first brings.', 'link_label' => '', 'link_url' => ''],
+        ['icon' => '', 'title' => 'Second partner', 'text' => 'What the second brings.', 'link_label' => '', 'link_url' => ''],
+    ];
+    $spot = $renderOne('block.featureGrid', ['heading' => 'Partners', 'style' => 'spotlight', 'items' => $items]);
+    assert_contains('data-spotlight style="--n:2"', $spot);
+    assert_same(2, substr_count($spot, 'class="spot-title"'));
+    assert_same(2, substr_count($spot, 'class="spot-body"'));
+    assert_contains('What the second brings.', $spot);
+    assert_not_contains('<button', $spot, 'the buttons are added by script, so nothing is clickable that does nothing');
+
+    $cards = $renderOne('block.featureGrid', ['heading' => 'Partners', 'style' => 'cards', 'items' => $items]);
+    assert_contains('features style-cards', $cards);
+    assert_not_contains('data-spotlight', $cards);
+});
+
+test('timeline scroll highlighting and the large-list explorer are opt-in settings', function () use ($renderOne): void {
+    $t = bin2hex(random_bytes(4));
+    $ms = DB::insert('milestones', ['slug' => 'motion-' . $t, 'year' => 2001, 'title' => 'Opened ' . $t, 'status' => 'PUBLISHED', 'verified' => 1]);
+
+    $plain = $renderOne('company_timeline', ['items' => [$ms], 'heading' => 'Milestones']);
+    assert_not_contains('is-scroll', $plain);
+    assert_not_contains('data-mfg-scroll', $plain);
+
+    $scroll = $renderOne('company_timeline', ['items' => [$ms], 'heading' => 'Milestones', 'layout' => 'line', 'scroll_highlight' => true]);
+    assert_contains('mfg-timeline is-line is-scroll has-head" data-mfg-scroll', $scroll);
+    $editor = $renderOne('company_timeline', ['items' => [$ms], 'heading' => 'Milestones', 'scroll_highlight' => true], true);
+    assert_not_contains('data-mfg-scroll', $editor, 'the editor shows every milestone at full strength');
+    $noHead = $renderOne('company_timeline', ['items' => [$ms], 'heading' => '', 'scroll_highlight' => true]);
+    assert_not_contains('has-head', $noHead, 'without a heading the milestones keep the full width');
+
+    $cap = DB::insert('capabilities', ['name' => 'Etching ' . $t, 'slug' => 'etch-' . $t, 'lifecycle' => 'CURRENT', 'status' => 'PUBLISHED']);
+    assert_contains('mfg-explorer is-list', $renderOne('capabilities_explorer', ['items' => [$cap], 'nav_style' => 'list']));
+    assert_not_contains('is-list', $renderOne('capabilities_explorer', ['items' => [$cap]]));
+});
+
+test('smooth scrolling is off by default and marks the page when switched on', function (): void {
+    assert_false((bool) Settings::get('website', 'smooth_scroll'));
+    assert_not_contains('data-smooth-scroll', dispatch(fake_request('GET', '/'))->body);
+    try {
+        Settings::save('website', ['smooth_scroll' => true], true);
+        Settings::flush();
+        $html = dispatch(fake_request('GET', '/'))->body;
+        assert_true((bool) preg_match('/<html[^>]* data-smooth-scroll>/', $html), 'the attribute sits on <html>, where site.js looks for it');
+    } finally {
+        Settings::save('website', ['smooth_scroll' => false], true);
+        Settings::flush();
+    }
+});
+
+test('the accordion feature grid shows every item without JavaScript, numbered, each panel named by its title', function () use ($renderOne): void {
+    $items = [
+        ['icon' => 'sun', 'title' => 'Light & sound', 'text' => 'Light guides.', 'link_label' => 'More', 'link_url' => '/solutions'],
+        ['icon' => '', 'title' => 'Laser peeling', 'text' => 'Painted parts peeled by laser.', 'link_label' => '', 'link_url' => ''],
+    ];
+    $acc = $renderOne('block.featureGrid', ['heading' => 'Areas', 'style' => 'accordion', 'items' => $items]);
+    assert_contains('class="accordion-list" data-accordion', $acc);
+    assert_same(2, substr_count($acc, 'class="acc-item"'));
+    assert_contains('<span class="acc-num" aria-hidden="true">02</span>', $acc);
+    assert_contains('Light &amp; sound', $acc, 'titles are escaped');
+    assert_contains('Painted parts peeled by laser.', $acc, 'every item is in the page');
+    assert_true((bool) preg_match('/id="(acc-[0-9a-f]+)-t0".*role="region" aria-labelledby="\1-t0"/s', $acc), 'each panel is labelled by its title');
+    assert_not_contains('<button', $acc, 'the buttons are added by script');
+    assert_not_contains('data-spotlight', $acc);
+});
+
+test('media cards open with the item photo, or its icon large; a grid without photos gets a short icon band', function () use ($renderOne): void {
+    $items = [
+        ['icon' => 'grid', 'title' => 'Speaker grill', 'text' => 'Etched.', 'link_label' => 'How it is made', 'link_url' => '/manufacturing-processes', 'image' => '/media/grill.jpg', 'image_alt' => 'Etched speaker grill'],
+        ['icon' => 'square', 'title' => 'Window garnish', 'text' => 'Stainless steel.', 'link_label' => '', 'link_url' => ''],
+    ];
+    $html = $renderOne('block.featureGrid', ['heading' => 'Parts', 'style' => 'media', 'media_fit' => 'cover', 'items' => $items]);
+    assert_contains('features style-media fit-cover"', $html, 'the photo fit is applied to the grid');
+    assert_contains('alt="Etched speaker grill"', $html, 'the photo carries its description');
+    assert_contains('class="feature-media is-icon"', $html, 'an item without a photo shows its icon');
+    assert_contains('class="text-link stretched"', $html, 'the whole card is the link');
+    assert_not_contains('no-photos', $html);
+
+    $icons = $renderOne('block.featureGrid', ['heading' => 'Lighting', 'style' => 'media', 'items' => [$items[1]]]);
+    assert_contains('features style-media no-photos"', $icons, 'a grid with no photos is marked');
+    assert_not_contains('fit-cover', $icons, 'whole parts are shown by default');
+});

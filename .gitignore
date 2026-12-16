@@ -1,0 +1,19 @@
+/storage/installed.php
+/storage/install.lock
+/vendor/
+/storage/uploads/*
+/storage/logs/*
+/storage/cache/*
+/storage/backups/*
+/storage/sessions/*
+!/storage/*/.gitkeep
+/.phpunit.cache
+.DS_Store
+*.log
+!/storage/.htaccess
+/deploy/site-packages/dist/
+/deploy/dist/
+# Per-site data on a multi-site install: uploads and database backups stay on the server.
+/storage/sites/*/uploads/
+/storage/sites/*/backups/
+/storage/sites/*/installed.php

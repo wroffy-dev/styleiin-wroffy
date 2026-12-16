@@ -1,0 +1,35 @@
+# Apache (cPanel / shared hosting). Every request that is not a real file
+# under public/ is handed to index.php.
+
+Options -Indexes -MultiViews
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Pass the Authorization header through to PHP.
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Never serve dotfiles (.git, .htaccess …) even if one ends up in here.
+    RewriteRule (^|/)\. - [F,L]
+
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+    <FilesMatch "\.(css|js|svg|png|jpe?g|webp|avif|gif|ico|woff2?)$">
+        Header set Cache-Control "public, max-age=2592000"
+    </FilesMatch>
+</IfModule>
+
+<IfModule mod_php.c>
+    php_flag expose_php Off
+    # Backups and site packages are uploaded as one ZIP: keep in step with
+    # public/.user.ini (PHP-FPM / CGI hosts) and deploy/nginx.conf.
+    php_value upload_max_filesize 256M
+    php_value post_max_size 260M
+    php_value max_execution_time 300
+    php_value max_input_time 300
+</IfModule>

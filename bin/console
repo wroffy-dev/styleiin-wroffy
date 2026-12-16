@@ -1,0 +1,225 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/*
+ * Command-line tasks. Run from the project root:
+ *
+ *   php bin/console migrate             apply pending database migrations
+ *   php bin/console db:seed [--no-demo] roles, permissions, markets, demo content
+ *   php bin/console db:seed --profile=corporate --theme=<theme> --name="Company"
+ *                                       a company website: one market, no demo, no invented contacts
+ *   php bin/console user:create         create a Super Admin interactively
+ *   php bin/console user:reset-mfa      clear a user's authenticator (lost phone)
+ *   php bin/console cron                run scheduled jobs (backups, publishing, cleanup)
+ *   php bin/console media:variants      make smaller WebP copies of earlier photo uploads
+ *   php bin/console status              environment and database check
+ *   php bin/console sites               the websites this installation serves
+ *
+ * With several sites, "migrate" and "cron" cover every site; add
+ * --site=<key> to run any command against one site's database only.
+ *
+ * The site is installed from the browser (open it and follow /install); these
+ * commands work once that is done.
+ */
+
+require dirname(__DIR__) . '/app/bootstrap.php';
+
+use App\Core\Auth;
+use App\Core\DB;
+use App\Core\Migrator;
+use App\Core\Permissions;
+use App\Core\Sites;
+use App\Services\Cron;
+use Database\Seeder;
+
+// --site=<key> runs a command against one site's database (see "sites").
+$site = null;
+$argv = array_values(array_filter($argv, static function (string $a) use (&$site): bool {
+    if (str_starts_with($a, '--site=')) {
+        $site = substr($a, 7);
+        return false;
+    }
+    return true;
+}));
+$command = $argv[1] ?? 'help';
+$args = array_slice($argv, 2);
+
+$out = static function (string $line = ''): void {
+    fwrite(STDOUT, $line . PHP_EOL);
+};
+$ask = static function (string $prompt, bool $hidden = false): string {
+    fwrite(STDOUT, $prompt);
+    if ($hidden && DIRECTORY_SEPARATOR === '/') {
+        system('stty -echo');
+        $value = trim((string) fgets(STDIN));
+        system('stty echo');
+        fwrite(STDOUT, PHP_EOL);
+        return $value;
+    }
+    return trim((string) fgets(STDIN));
+};
+
+if (!App\Core\Installation::installed() && !in_array($command, ['help', 'status'], true)) {
+    $out('The site is not installed yet. Open it in a browser to run the installer.');
+    exit(1);
+}
+
+if ($site !== null) {
+    if (Sites::get($site) === null) {
+        $out("No site called \"$site\". Run: php bin/console sites");
+        exit(1);
+    }
+    if (in_array($command, ['user:create', 'user:reset-mfa'], true) && $site !== Sites::primary()) {
+        $out('Staff accounts live in the primary site (' . Sites::primary() . '). Run this without --site.');
+        exit(1);
+    }
+    Sites::activate($site);
+}
+
+switch ($command) {
+    case 'migrate':
+        if (Sites::multi() && $site === null) {
+            $failed = false;
+            foreach (Sites::migrateAll(static fn (string $key, string $name) => $out("  $key  applied  $name")) as $key => $result) {
+                if ($result instanceof Throwable) {
+                    $failed = true;
+                    $out("  $key  FAILED: " . $result->getMessage());
+                } else {
+                    $out("  $key  " . ($result === [] ? 'up to date' : count($result) . ' migration(s) applied'));
+                }
+            }
+            exit($failed ? 1 : 0);
+        }
+        $applied = Migrator::migrate(static fn (string $name) => $out("  applied  $name"));
+        Permissions::sync();
+        if (Sites::multi()) {
+            Sites::replicateIdentity($site === Sites::primary() ? null : $site);
+        }
+        $out($applied === [] ? 'Nothing to migrate.' : count($applied) . ' migration(s) applied.');
+        break;
+
+    case 'sites':
+        foreach (Sites::all() as $key => $s) {
+            $out(str_pad($key, 12) . str_pad(Sites::label($s), 34) . $s['url'] . ($s['primary'] ? '  (primary)' : ''));
+        }
+        break;
+
+    case 'migrate:status':
+        $pending = Migrator::pending();
+        $out($pending === [] ? 'Up to date.' : "Pending:\n  " . implode("\n  ", $pending));
+        break;
+
+    case 'db:seed':
+        $opt = static function (string $name, string $default = '') use ($args): string {
+            foreach ($args as $a) {
+                if (str_starts_with($a, "--$name=")) {
+                    return substr($a, strlen($name) + 3);
+                }
+            }
+            return $default;
+        };
+        $profile = $opt('profile', 'demo');
+        $theme = $opt('theme', 'default');
+        if (!isset(App\Services\SiteProfile::PROFILES[$profile]) || !App\Services\Themes::valid($theme)) {
+            $out('Use --profile=corporate|demo and --theme=' . implode('|', array_keys(App\Services\Themes::ALL)));
+            exit(1);
+        }
+        if ($profile === 'demo' && App\Services\Themes::current() !== 'default' && !in_array('--force', $args, true)) {
+            // The demo profile adds sample markets with made-up phone numbers and addresses.
+            $out('This site uses a corporate theme. The demo profile would add sample markets with invented contact details.');
+            $out('Run with --profile=corporate, or add --force if you really want the demo data here.');
+            exit(1);
+        }
+        require BASE_PATH . '/database/Seeder.php';
+        (new Seeder($out, $profile === 'demo' && !in_array('--no-demo', $args, true), $profile, $theme, $opt('name')))->run();
+        break;
+
+    case 'user:create':
+        Permissions::sync();
+        $email = strtolower($ask('Email: '));
+        $name = $ask('Name: ');
+        $password = $ask('Password: ', true);
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || $name === '') {
+            $out('A valid email and a name are required.');
+            exit(1);
+        }
+        if ($error = Auth::passwordError($password, $email)) {
+            $out($error);
+            exit(1);
+        }
+        $roleId = (int) DB::value("SELECT id FROM roles WHERE slug = 'super-admin'");
+        DB::upsert('users', [
+            'email' => $email, 'name' => $name, 'password_hash' => Auth::hash($password),
+            'role_id' => $roleId, 'status' => 'ACTIVE', 'password_changed_at' => date('Y-m-d H:i:s'),
+        ], ['name', 'password_hash', 'role_id', 'status', 'password_changed_at']);
+        if (Sites::multi()) {
+            Sites::replicateIdentity();
+        }
+        $out("Super Admin $email is ready. Sign in at " . config('app.url') . config('app.login_path'));
+        break;
+
+    case 'user:reset-mfa':
+        $email = strtolower($args[0] ?? $ask('Email: '));
+        $count = DB::update('users', [
+            'two_factor_enabled' => 0, 'two_factor_secret' => null, 'two_factor_pending' => null,
+            'two_factor_verified_at' => null, 'two_factor_last_step' => null,
+        ], ['email' => $email]);
+        if ($count) {
+            $id = (int) DB::value('SELECT id FROM users WHERE email = ?', [$email]);
+            DB::delete('recovery_codes', ['user_id' => $id]);
+            Auth::revokeAll($id, 'mfa-reset');
+        }
+        $out($count ? "Authenticator cleared for $email. They will enrol again at next sign-in." : 'No such user.');
+        break;
+
+    case 'media:variants':
+        // Smaller WebP copies of earlier JPEG/PNG uploads (new uploads get them at once).
+        if (!App\Services\ImageVariants::supported()) {
+            $out('This PHP has no WebP support in GD: nothing to do. Pages keep using the originals.');
+            break;
+        }
+        $runVariants = static function () use ($out): string {
+            [$pictures, $copies] = App\Services\ImageVariants::backfill(static fn (string $line) => $out('  ' . $line));
+            return $pictures . ' picture(s), ' . $copies . ' copies made';
+        };
+        if (Sites::multi() && $site === null) {
+            foreach (Sites::each($runVariants) as $key => $result) {
+                $out($key . ': ' . ($result instanceof Throwable ? 'FAILED (' . $result->getMessage() . ')' : $result));
+            }
+        } else {
+            $out($runVariants());
+        }
+        break;
+
+    case 'cron':
+        foreach (($site === null ? Cron::runAll() : Cron::run()) as $line) {
+            $out($line);
+        }
+        break;
+
+    case 'status':
+        $out('PHP        ' . PHP_VERSION);
+        $out('Env        ' . config('app.env') . (config('app.debug') ? ' (debug)' : ''));
+        $out('URL        ' . config('app.url'));
+        $out('Installed  ' . (App\Core\Installation::installed() ? 'yes' : 'NO — open the site in a browser to install'));
+        try {
+            $out('Database   ' . DB::value('SELECT VERSION()'));
+            $pending = Migrator::pending();
+            $out('Migrations ' . ($pending === [] ? 'up to date' : count($pending) . ' pending'));
+        } catch (Throwable $e) {
+            $out('Database   unreachable: ' . $e->getMessage());
+        }
+        foreach (['upload_dir' => 'Uploads', 'backup_dir' => 'Backups'] as $key => $label) {
+            $dir = (string) config("app.$key");
+            $out(str_pad($label, 11) . $dir . (is_dir($dir) && is_writable($dir) ? ' (writable)' : ' (NOT writable)'));
+        }
+        break;
+
+    default:
+        $out('Usage: php bin/console <command>');
+        $out('  migrate   migrate:status   db:seed [--no-demo]');
+        $out('  user:create   user:reset-mfa <email>   cron   media:variants   status   sites');
+        $out('  --site=<key>  run against one site only');
+}
