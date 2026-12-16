@@ -183,6 +183,9 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 1.25rem 0; }
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: 1rem 1.25rem; border-bottom: 1px solid var(--border); }
 .card-head h2, .card-head h3 { margin: 0; font-size: 1rem; }
 .card-foot { padding: .9rem 1.25rem; border-top: 1px solid var(--border); background: var(--surface-2); border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+/* In a narrow card, a long button label wraps instead of sticking out of the card. */
+.card-foot { flex-wrap: wrap; }
+.card-foot > .btn { max-width: 100%; min-width: 0; white-space: normal; text-align: center; }
 .card > :first-child:is(.card-head, .toolbar) { border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
 .card + .card { margin-top: 1rem; }
 .grid > .card + .card, .grid > * > .card:first-child, .builder > .card + .card, .builder > form.card + .card { margin-top: 0; }

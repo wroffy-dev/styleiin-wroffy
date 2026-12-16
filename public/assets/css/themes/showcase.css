@@ -371,9 +371,11 @@ html .page-hero::before, html .mfg-stats .mfg-grid::before { background: var(--a
   position: relative; isolation: isolate;
   transition: transform .5s var(--ease-out), box-shadow .5s var(--ease-out), background-color .3s var(--ease-out);
 }
+/* The brand line follows the card's rounded top corners (an inset shadow on a layer the size of the
+   card), so it never sticks out past them; it draws from the left by uncovering it with clip-path. */
 .features:is(.style-cards, .style-bordered, .style-media) .feature::before {
-  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; z-index: 2;
-  background: var(--brand); transform: scaleX(0); transform-origin: left; transition: transform .6s var(--ease-out);
+  content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 3px 0 var(--brand); clip-path: inset(0 100% 0 0); transition: clip-path .6s var(--ease-out);
 }
 .features:is(.style-cards, .style-bordered, .style-media) .feature::after, .mfg-gallery-grid figure::after {
   content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
@@ -388,7 +390,7 @@ html .page-hero::before, html .mfg-stats .mfg-grid::before { background: var(--a
   .features:is(.style-cards, .style-bordered, .style-media) .feature:hover, .mfg-gallery-grid figure:hover {
     transform: translateY(-6px); box-shadow: 0 1px 3px rgb(0 0 0 / .05), 0 24px 48px -16px rgb(0 0 0 / .14);
   }
-  .features:is(.style-cards, .style-bordered, .style-media) .feature:hover::before { transform: scaleX(1); }
+  .features:is(.style-cards, .style-bordered, .style-media) .feature:hover::before { clip-path: inset(0 0 0 0); }
   .feature:hover .feature-media img, .mfg-gallery-grid figure:hover > img { transform: scale(1.06); }
   .feature:hover .feature-media.is-icon > span { transform: translateY(-4px) rotate(-4deg); }
   :is(.feature, .text-link):hover .text-link .icon, .text-link:hover .icon { translate: 4px 0; }
