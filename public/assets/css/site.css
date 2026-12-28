@@ -651,7 +651,7 @@ a.bx-con { color: inherit; text-decoration: none; }
   .marquee-track { width: auto; animation: none; }
   .marquee-list { flex-wrap: wrap; justify-content: center; gap: .75rem 0; flex-shrink: 1; }
   .marquee-list[aria-hidden] { display: none; }
-  .marquee-item { padding-inline: 1.5rem; white-space: normal; }
+  .marquee-item { padding-inline: 1.5rem; white-space: normal; max-width: 100%; }
 }
 
 /* Headline motion: word-by-word reveal and a phrase that scrolls inside its own width */

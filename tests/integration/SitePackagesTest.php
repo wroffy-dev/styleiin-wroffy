@@ -158,7 +158,9 @@ test('the SHYPL package builds and imports with its own facility, exact shares a
         $raw = (string) $archive->getFromName($p['file']);
         assert_not_contains('Why teams choose', $raw, "/{$p['slug']} has no default block heading");
         $layouts[$p['slug']] = json_decode($raw, true)['layout']['elements'];
-        $walk($layouts[$p['slug']]);
+        if ($p['slug'] !== 'products') {
+            $walk($layouts[$p['slug']]);
+        }
     }
     $archive->close();
     $walk($manifest['manufacturing']);
@@ -166,7 +168,7 @@ test('the SHYPL package builds and imports with its own facility, exact shares a
     // The nine pages the brief asks for.
     assert_same(['', 'about', 'joint-venture', 'solutions', 'products', 'capabilities', 'manufacturing-facility', 'quality-certifications', 'contact'], array_keys($layouts));
 
-    // No customer or vehicle names from the company profile.
+    // Vehicle names from the company profile only on the Products page (client's request of 28 Dec 2026).
     foreach ($strings as $s) {
         assert_same(0, preg_match('/\b(toyota|honda|maruti|suzuki|swift|dzire|vitara|sienta|altis|rav-?4|nissan|ariya|corolla)\b/i', $s), 'no customer or vehicle names: ' . $s);
         // Certificates are named only inside a placeholder until the client verifies them.
@@ -229,7 +231,7 @@ test('the SHYPL package builds and imports with its own facility, exact shares a
 });
 
 test('the product galleries use only optimised, captioned photos of each company\'s own parts', function () use ($build): void {
-    $expect = ['styleiin.com' => ['india-', 24, ['Hydrographic printing', '3D stick-on', 'Vacuum formed']], 'shypl.in' => ['shypl-', 15, ['Door lighting', 'Lighted sills', 'Touch light', 'Speaker grills', 'Door sill guards']]];
+    $expect = ['styleiin.com' => ['india-', 24, ['Hydrographic printing', '3D stick-on', 'Vacuum formed']], 'shypl.in' => ['shypl-', 37, ['Door lighting', 'Lighted sills and trunk', 'Touch light', 'Speaker grills', 'Door sill guards', 'Window garnish']]];
     foreach ($expect as $name => [$prefix, $images, $groups]) {
         $zip = $build($name);
         $archive = new ZipArchive();
@@ -254,7 +256,9 @@ test('the product galleries use only optimised, captioned photos of each company
         foreach ($gallery['images'] as $img) {
             assert_same(1, preg_match('#^pkg:media/products/' . preg_quote($prefix, '#') . '[a-z0-9-]+\.jpg$#', $img['image']), "$name: only its own product photos ({$img['image']})");
             assert_true(trim($img['alt']) !== '' && trim($img['caption']) !== '', "$name: {$img['image']} has alt text and a caption");
-            assert_same(0, preg_match('/\b(toyota|honda|maruti|suzuki|swift|dzire|vitara|sienta|altis|nissan|ariya|corolla|nexa|hyryder|ford|hyundai|mitsubishi|mercedes|burmester|bowers|mialet|brezza)\b/i', $img['image'] . ' ' . $img['alt'] . ' ' . $img['caption']), "$name: no vehicle or audio brand names");
+            // SHYPL names the vehicles of its own profile (client's request of 28 Dec 2026); audio brands stay out everywhere.
+            $names = $name === 'shypl.in' ? 'mercedes|burmester|bowers|devialet|ford' : 'toyota|honda|maruti|suzuki|swift|dzire|vitara|sienta|altis|nissan|ariya|corolla|nexa|hyryder|ford|hyundai|mitsubishi|mercedes|burmester|bowers|devialet|mialet|brezza';
+            assert_same(0, preg_match('/\b(' . $names . ')\b/i', $img['image'] . ' ' . $img['alt'] . ' ' . $img['caption']), "$name: no other brand names");
             $data = $archive->getFromName(substr($img['image'], 4));
             assert_true($data !== false, "$name: {$img['image']} is in the package");
             assert_true(strlen($data) <= 400 * 1024, "$name: {$img['image']} is at most 400 KB");

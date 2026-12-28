@@ -506,7 +506,7 @@ Local review: http://shypl.localhost:8000. As on the other copies, the records t
 
 - Photos showing vehicles, badges or brand names, for example Swift, Nexa, Hyryder, Altis, Mitsubishi, Ford/Pilkington glass, Burmester and Bowers & Wilkins grills, and the Suzuki spare-wheel cover.
 - Screenshots of PDFs and WhatsApp.
-- Photos of vehicle interiors. (Changed on 28 Dec 2026: the SHYPL Products page now shows ambient light photos from slides 12, 14 and 15 of its profile, cropped so that no vehicle name or badge shows. Publication rights are still to be confirmed.)
+- Photos of vehicle interiors. (Changed on 28 Dec 2026: the SHYPL Products page now shows ambient light photos from slides 12, 14 and 15 of its profile, and, on the client's request, the vehicle names given in that profile. Publication rights for the photos and names are still to be confirmed. Left out: photos with another website's or seller's watermark, and WhatsApp screenshots.)
 - Photos of the factory floor with handwriting or people.
 - The stainless steel and ambient light photos are shown only on SHYPL. Both decks contain them, so who makes these parts needs confirming (question 2 below).
 
