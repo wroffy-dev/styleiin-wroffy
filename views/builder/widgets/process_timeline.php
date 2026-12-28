@@ -1,5 +1,6 @@
 <?php
 /** Process timeline: a capability's steps, or steps typed here. @var array $s @var bool $editor */
+use App\Cms\Ui;
 use App\Services\Manufacturing;
 
 $steps = [];
@@ -21,13 +22,15 @@ if (!$steps) {
     return;
 }
 $dir = $s['direction'] === 'vertical' ? 'vertical' : 'horizontal';
+// With photos the steps become a picture grid; site.js lets each photo open large.
+$photos = (bool) array_filter($steps, static fn ($st) => (string) ($st['image'] ?? '') !== '');
 ?>
 <section class="mfg mfg-process is-<?= $dir ?>">
     <?= Manufacturing::head($s) ?>
     <?php if ($future): ?><p class="mfg-badge">Planned capability</p><?php endif; ?>
-    <ol class="mfg-steps<?= $s['numbers'] ? ' is-numbered' : '' ?>">
+    <ol class="mfg-steps<?= $s['numbers'] ? ' is-numbered' : '' ?><?= $photos ? ' has-photos' : '' ?>">
         <?php foreach ($steps as $st): ?>
-            <li><h3><?= e($st['title']) ?></h3><?php if (($st['text'] ?? '') !== ''): ?><p><?= nl2br(e($st['text'])) ?></p><?php endif; ?></li>
+            <li><?php if ((string) ($st['image'] ?? '') !== ''): ?><figure><?= Ui::img((string) $st['image'], (string) (($st['alt'] ?? '') ?: $st['title'])) ?></figure><?php endif; ?><h3><?= e($st['title']) ?></h3><?php if (($st['text'] ?? '') !== ''): ?><p><?= nl2br(e($st['text'])) ?></p><?php endif; ?></li>
         <?php endforeach; ?>
     </ol>
 </section>

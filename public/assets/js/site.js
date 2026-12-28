@@ -3,7 +3,6 @@
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-  const nonce = (document.querySelector('script[nonce]') || {}).nonce || '';
   document.documentElement.classList.add('bx-js');
 
   // --- a menu too long for the header row folds into the menu button ---------------
@@ -302,34 +301,6 @@
     facade.replaceWith(iframe);
   });
 
-  // --- consent ---------------------------------------------------------------------------
-  function activateTags() {
-    $$('script[type="text/plain"][data-consent="analytics"]').forEach((inert) => {
-      const s = document.createElement('script');
-      [...inert.attributes].forEach((a) => { if (a.name !== 'type' && a.name !== 'data-consent') s.setAttribute(a.name, a.value); });
-      s.nonce = inert.nonce || nonce;
-      s.textContent = inert.textContent;
-      inert.replaceWith(s);
-    });
-  }
-  const banner = $('[data-consent-banner]');
-  document.addEventListener('click', (e) => {
-    const choice = e.target.closest('[data-consent]:not(script)');
-    if (choice && banner) {
-      const value = choice.dataset.consent;
-      const secure = location.protocol === 'https:' ? '; Secure' : '';
-      document.cookie = 'consent=' + value + '; Path=/; Max-Age=' + (180 * 86400) + '; SameSite=Lax' + secure;
-      banner.hidden = true;
-      // Tag Manager runs under Consent Mode: tell it what the visitor chose.
-      if (typeof window.gtag === 'function') {
-        const v = value === 'granted' ? 'granted' : 'denied';
-        window.gtag('consent', 'update', { ad_storage: v, ad_user_data: v, ad_personalization: v, analytics_storage: v });
-      }
-      if (value === 'granted') activateTags();
-    }
-    if (e.target.closest('[data-consent-open]') && banner) banner.hidden = false;
-  });
-
   // --- builder widgets: entrance animations, counters, tabs ---------------------------
   const reveal = (el) => {
     el.classList.add('bx-in');
@@ -511,7 +482,8 @@
 
   // Gallery: a photo opens large in a dialog. Arrows (buttons or keys) move through the photos shown;
   // Esc, the close button or a click outside closes it, and focus returns to the photo.
-  $$('.mfg-gallery-grid').forEach((grid) => {
+  // The same for a process timeline whose steps have photos; there the step's title is the caption.
+  $$('.mfg-gallery-grid, .mfg-steps.has-photos').forEach((grid) => {
     const items = $$('li', grid).filter((li) => $('img', li));
     if (!items.length || typeof HTMLDialogElement === 'undefined') return;
     const svg = (d) => '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>';
@@ -520,7 +492,7 @@
     const shown = () => items.filter((li) => !li.hidden);
     const show = (li) => {
       const img = $('img', li);
-      const cap = $('figcaption', li);
+      const cap = $('figcaption, h3', li);
       const big = $('img', dlg);
       // The enlarged photo picks its own size from the copies the tile lists (the tile's own
       // copy is too small to show this big).
@@ -563,7 +535,7 @@
     };
     items.forEach((li) => {
       const fig = $('figure', li);
-      const cap = $('figcaption', li);
+      const cap = $('figcaption, h3', li);
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'mfg-zoom';

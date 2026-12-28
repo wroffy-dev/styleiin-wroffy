@@ -777,6 +777,8 @@ final class Elements
                     C::c('repeater', 'steps', 'Steps', [], ['limit' => 20, 'titleField' => 'title', 'fields' => [
                         C::c('text', 'title', 'Step', '', ['max' => 160]),
                         C::c('textarea', 'text', 'Description', '', ['max' => 600]),
+                        C::c('image', 'image', 'Photo', ''),
+                        C::c('text', 'alt', 'Photo description', '', ['max' => 200, 'help' => 'Describe what the photo shows.']),
                     ]]),
                     C::c('choose', 'direction', 'Direction', 'horizontal', ['choices' => ['horizontal' => 'Across', 'vertical' => 'Down']]),
                     C::c('switch', 'numbers', 'Number the steps', true),

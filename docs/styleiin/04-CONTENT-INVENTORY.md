@@ -98,3 +98,25 @@ Not used: Unit 3, Narela (no plant photo in the profile); screenshots of PDF pag
 
 All need optimisation (WebP/JPEG, ≤ 2560 px wide, ≤ 400 KB) before upload. Product and
 process photos will be extracted from the decks in Phase 8.
+
+### Answered by the client on 17 Dec 2026
+
+| Question | Answer | Where it is used |
+|---|---|---|
+| 2, 3: Unit 1 area and processes | Unit 1, Plot No. A-184, 185, 192, Ghiloth Industrial Area: site area 39,506 sq m, workforce 175; photo chemical etching, press forming, wheel cover vacuum forming, injection molding and ambient light assembly. Units 2 and 3 unchanged (1,600 sq m, 233; 300 sq m, 35). | Unit 1 record on styleiin.com and styleiingroup.com. SHYPL's Ghiloth record keeps no area or workforce: question 1 (how the site is shared) is still open. |
+| 4: Certifications (Styleiin India only) | IATF 16949:2016 (TÜV SÜD Management Service GmbH, A 184, A 185 Ghiloth, sheet metal components, 13 May 2024 – 12 May 2027); ISO 9001:2015 and ISO 14001:2015 (QRO Certification LLP, Kirti Nagar and Ghiloth, 29 Feb 2024 – 28 Feb 2027). | styleiin.com /quality-certifications (with images cut from the client's collage); styleiingroup.com /quality-innovation. Not on shypl.in: the certificates name Styleiin India. |
+| 6 (in part): Letters of appreciation | Maruti Suzuki: business continuity at MSIL 2025-26, accessories development 2024-25, and to R K Overseas for accessories development 2007-08. Toyoda Gosei Uno Minda India Pvt. Ltd.: VA-VE target, 2024. | styleiin.com /quality-certifications only. |
+
+Still open: certificate numbers (not legible in the copies received; send the PDFs), and the two UQSR certificates in the collage (ISO 9001:2015 and ISO 14001:2015; the holder, dates and validity cannot be read), which are not published.
+
+### Narela data sent by the client (17 Dec 2026, folder "Styleiin Narela")
+
+Used on styleiin.com: screen printing as a second Narela process, the machine list, the 12-step process flow, the screen printing and vacuum forming steps, 13 part photographs (from the parts lists in the Dojo training deck), 8 plant photographs and 25 process photographs (16 of them video frames), all without faces.
+
+Not used:
+
+* The five infographic PNGs. They were redrawn and differ from the decks: wrong part names, the wrong car maker's badge, "Vacuum Evening" for vacuum forming, invented name boards on the machines.
+* Customer part numbers and model codes, customer-wise figures, quality-level claims, the third-party slide template, oven settings and the new-project development steps: internal.
+* Photographs and the two process videos that show workers' faces, until the client confirms consent.
+
+Open: the Narela profile says "ISO 9001:2015 certified", but the ISO 9001 certificate received covers Kirti Nagar and Ghiloth only; send the Narela certificate. Original, larger photographs are also needed.

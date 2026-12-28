@@ -59,8 +59,15 @@ test('the Styleiin Group package builds and imports as drafts with every section
 
     assert_same(4, (int) DB::value("SELECT COUNT(*) FROM manufacturing_units WHERE legal_entity IN ('Styleiin India Private Limited', 'Styleiin Hon Yu Private Limited') AND deleted_at IS NULL"));
     assert_same(0, (int) DB::value("SELECT COUNT(*) FROM manufacturing_units WHERE (verified = 1 OR status = 'PUBLISHED') AND code IN ('SI-U1', 'SI-U2', 'SI-U3', 'SHYPL-1')"));
-    assert_same(null, DB::value("SELECT site_area FROM manufacturing_units WHERE code = 'SI-U1'"), 'the disputed Ghiloth figures are not in the package');
-    assert_same(0, (int) DB::value('SELECT COUNT(*) FROM certifications WHERE holder_entity LIKE ? AND deleted_at IS NULL', ['Styleiin%']), 'no unconfirmed certificates');
+    // Unit 1 figures as the client confirmed them (17 Dec 2026); SHYPL's share of Ghiloth is still open.
+    assert_same(['39506.00', 175], [DB::value("SELECT site_area FROM manufacturing_units WHERE code = 'SI-U1'"), (int) DB::value("SELECT workforce FROM manufacturing_units WHERE code = 'SI-U1'")]);
+    assert_same(null, DB::value("SELECT site_area FROM manufacturing_units WHERE code = 'SHYPL-1'"), 'SHYPL figures at Ghiloth are not in the package');
+    // Only the certificates the client sent: all held by Styleiin India, imported unverified as drafts.
+    $sent = DB::all("SELECT * FROM certifications WHERE name IN ('IATF 16949:2016', 'ISO 9001:2015', 'ISO 14001:2015') AND deleted_at IS NULL");
+    assert_same(3, count($sent));
+    foreach ($sent as $c) {
+        assert_same(['Styleiin India Private Limited', 0, 'DRAFT', null], [$c['holder_entity'], (int) $c['verified'], $c['status'], $c['certificate_no']], "{$c['name']} stays an unverified draft under the holder named on it");
+    }
 
     $form = (int) DB::value("SELECT id FROM forms WHERE slug = 'group-enquiry'");
     assert_true($form > 0);
@@ -76,17 +83,26 @@ test('the Styleiin India package builds and imports with only its own facilities
     foreach ($manifest['pages'] as $p) {
         $raw = (string) $archive->getFromName($p['file']);
         assert_not_contains('Why teams choose', $raw, "/{$p['slug']} has no default block heading");
+        assert_true(!preg_match('/ghiloth|rajasthan|kotputli|301705/i', $raw), "/{$p['slug']} names no Rajasthan location (client, 17 Dec 2026)");
+        assert_true(!preg_match('/\b\d{3}[A-Z]\d[A-Z]\d{2}|\bPPM\b|\bY[A-Z\d]{2}\b/', $raw), "/{$p['slug']} carries no customer part numbers, model codes or quality-level claims");
         $layouts[$p['slug']] = json_decode($raw, true)['layout']['elements'];
     }
     $archive->close();
-    assert_same(10, count($manifest['pages']));
+    assert_same(11, count($manifest['pages']));
+    assert_true(array_key_exists('quality-certifications', $layouts), 'the quality and certifications page is in the package');
     assert_true(array_key_exists('products', $layouts), 'the catalogue landing page is in the package');
 
-    // Only Styleiin India's own units; SHYPL's facility stays on the SHYPL site.
+    // Only Styleiin India's Delhi units: the Ghiloth (Rajasthan) unit is not on this site, and SHYPL's
+    // facility stays on the SHYPL site.
     $facilities = $manifest['manufacturing']['facilities'];
-    assert_same(['SI-U1', 'SI-U2', 'SI-U3'], array_column($facilities, 'code'));
+    assert_same(['SI-U2', 'SI-U3'], array_column($facilities, 'code'));
+    assert_same(['Unit 1, Kirti Nagar', 'Unit 2, Narela'], array_column($facilities, 'name'));
+    assert_same(['Screen printing', 'Vacuum forming'], $facilities[1]['processes']);
+    assert_same(['Delhi'], array_values(array_unique(array_column($facilities, 'state'))));
     assert_same(['Styleiin India Private Limited'], array_values(array_unique(array_column($facilities, 'legal_entity'))));
-    assert_true(empty($facilities[0]['site_area']) && empty($facilities[0]['workforce']), 'the disputed Ghiloth figures are not in the package');
+    foreach ($manifest['manufacturing']['certifications'] as $c) {
+        assert_true(!preg_match('/ghiloth|rajasthan/i', (string) $c['scope']) && empty($c['image']), "{$c['name']} shows no Rajasthan address");
+    }
     // Joint-venture shares exactly as given, and no future products among current capabilities.
     $jv = array_values(array_filter($manifest['manufacturing']['milestones'], fn ($m) => str_contains($m['title'], 'SHYPL')))[0]['description'];
     assert_contains('55%', $jv);
@@ -108,7 +124,12 @@ test('the Styleiin India package builds and imports with only its own facilities
     }
 
     assert_same(0, (int) DB::value("SELECT COUNT(*) FROM manufacturing_units WHERE (verified = 1 OR status = 'PUBLISHED') AND code IN ('SI-U1', 'SI-U2', 'SI-U3')"));
-    assert_same(0, (int) DB::value('SELECT COUNT(*) FROM certifications WHERE holder_entity LIKE ? AND deleted_at IS NULL', ['Styleiin%']), 'no unconfirmed certificates');
+    // Only the certificates the client sent: all held by Styleiin India, imported unverified as drafts.
+    $sent = DB::all("SELECT * FROM certifications WHERE name IN ('IATF 16949:2016', 'ISO 9001:2015', 'ISO 14001:2015') AND deleted_at IS NULL");
+    assert_same(3, count($sent));
+    foreach ($sent as $c) {
+        assert_same(['Styleiin India Private Limited', 0, 'DRAFT', null], [$c['holder_entity'], (int) $c['verified'], $c['status'], $c['certificate_no']], "{$c['name']} stays an unverified draft under the holder named on it");
+    }
     $form = (int) DB::value("SELECT id FROM forms WHERE slug = 'enquiry'");
     assert_true($form > 0);
     assert_same(0, (int) DB::value('SELECT COUNT(*) FROM form_fields WHERE form_id = ? AND show_label = 0 AND (placeholder IS NULL OR placeholder = \'\')', [$form]), 'every field has visible text');
@@ -201,13 +222,14 @@ test('the SHYPL package builds and imports with its own facility, exact shares a
         assert_same($count($elements), $count($stored), "/$slug keeps every section");
     }
     assert_same(0, (int) DB::value("SELECT COUNT(*) FROM manufacturing_units WHERE (verified = 1 OR status = 'PUBLISHED') AND code = 'SHYPL-1'"));
-    assert_same(0, (int) DB::value('SELECT COUNT(*) FROM certifications WHERE holder_entity LIKE ? AND deleted_at IS NULL', ['Styleiin%']), 'no unconfirmed certificates');
+    // The SHYPL package carries no certificates: those the client sent are held by Styleiin India.
+    assert_same(0, (int) DB::value("SELECT COUNT(*) FROM certifications WHERE holder_entity LIKE 'Styleiin Hon Yu%'"), 'no certificate under SHYPL');
     $form = (int) DB::value("SELECT id FROM forms WHERE slug = 'enquiry'");
     assert_same(0, (int) DB::value('SELECT COUNT(*) FROM form_fields WHERE form_id = ? AND show_label = 0 AND (placeholder IS NULL OR placeholder = \'\')', [$form]), 'every field has visible text');
 });
 
 test('the product galleries use only optimised, captioned photos of each company\'s own parts', function () use ($build): void {
-    $expect = ['styleiin.com' => ['india-', 11, ['Hydrographic printing', '3D stick-on']], 'shypl.in' => ['shypl-', 5, ['Speaker grills', 'Door sill guards']]];
+    $expect = ['styleiin.com' => ['india-', 24, ['Hydrographic printing', '3D stick-on', 'Vacuum formed']], 'shypl.in' => ['shypl-', 5, ['Speaker grills', 'Door sill guards']]];
     foreach ($expect as $name => [$prefix, $images, $groups]) {
         $zip = $build($name);
         $archive = new ZipArchive();

@@ -260,6 +260,19 @@
         }
       });
     });
+    // A gallery filter brings photos up from further down, which have not risen in yet: show them all
+    // (site.js gives them their own entrance), then measure again, as the page's height has changed.
+    document.addEventListener('click', function (e) {
+      var btn = e.target.closest('.mfg-filters button');
+      if (!btn) return;
+      var box = btn.closest('[data-mfg-filter]');
+      var photos = waiting.filter(function (el) { return box && box.contains(el) && el.hasAttribute('data-group'); });
+      if (photos.length) {
+        gsap.killTweensOf(photos);
+        gsap.set(photos, { opacity: 1, clearProps: 'transform,translate,rotate,scale' });
+      }
+      ScrollTrigger.refresh();
+    });
   }
 
   // --- larger screens: photo drift, magnetic buttons ---------------------------------------

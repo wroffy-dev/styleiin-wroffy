@@ -120,6 +120,14 @@ test('expired certificates and future capabilities stay where they belong', func
 
     $steps = $render('process_timeline', ['capability' => [$now]]);
     assert_contains('Fixture', $steps);
+    assert_not_contains('has-photos', $steps);
+    $pictured = $render('process_timeline', ['steps' => [
+        ['title' => 'Printing', 'text' => '', 'image' => '/assets/img/step.jpg', 'alt' => 'Ink on a sheet'],
+        ['title' => 'Drying', 'text' => ''],
+    ]]);
+    assert_contains('has-photos', $pictured);
+    assert_contains('alt="Ink on a sheet"', $pictured);
+    assert_same(1, substr_count($pictured, '<figure>'), 'a step without a photo has no empty frame');
 });
 
 test('product showcase keeps current and future products apart; showcase mode hides every price', function () use ($render, $keep, $tag): void {
