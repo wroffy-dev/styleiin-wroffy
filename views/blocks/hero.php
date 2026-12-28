@@ -9,8 +9,12 @@ $hasImage = $layout === 'contentImage' && $c['image'] !== '';
 $twoCol = $form || $hasImage;
 $split = (int) $c['split'];
 $isBg = $layout === 'backgroundImage' && $c['image'] !== '';
+// Slideshow: the hero itself is the first slide. Without JavaScript only that one shows.
+$slides = $hasImage ? array_values(array_filter((array) ($c['slides'] ?? []), static fn ($s) => (string) ($s['image'] ?? '') !== '')) : [];
+$total = count($slides) + 1;
 ?>
-<div class="hero<?= $isBg ? ' hero-bg' : '' ?><?= $twoCol ? ' hero-split' : '' ?><?= $hasImage && $c['image_side'] === 'left' ? ' image-left' : '' ?> align-<?= e($twoCol ? 'left' : $c['align']) ?>"<?= $twoCol ? ' style="--split:' . $split . '%"' : '' ?>>
+<?php if ($slides): ?><div class="hero-slider" data-hero-slider data-autoplay="<?= (int) ($c['slide_seconds'] ?? 6) * 1000 ?>" role="group" aria-roledescription="carousel" aria-label="Highlights"><?php endif; ?>
+<div class="hero<?= $slides ? ' hero-slide is-active' : '' ?><?= $isBg ? ' hero-bg' : '' ?><?= $twoCol ? ' hero-split' : '' ?><?= $hasImage && $c['image_side'] === 'left' ? ' image-left' : '' ?> align-<?= e($twoCol ? 'left' : $c['align']) ?>"<?= $twoCol ? ' style="--split:' . $split . '%"' : '' ?>>
     <?php if ($isBg): ?><div class="hero-bg-image"><?= Ui::img($c['image'], '', '', false) ?></div><?php endif; ?>
     <div class="container hero-inner">
         <div class="hero-content">
@@ -40,3 +44,29 @@ $isBg = $layout === 'backgroundImage' && $c['image'] !== '';
         <?php endif; ?>
     </div>
 </div>
+<?php if ($slides): ?>
+    <?php foreach ($slides as $i => $s): ?>
+        <div class="hero hero-slide hero-split<?= $c['image_side'] === 'left' ? ' image-left' : '' ?> align-left" style="--split:<?= $split ?>%">
+            <div class="container hero-inner">
+                <div class="hero-content">
+                    <?php if ((string) ($s['eyebrow'] ?? '') !== ''): ?><p class="eyebrow"><?= e($s['eyebrow']) ?></p><?php endif; ?>
+                    <?php if ((string) ($s['heading'] ?? '') !== ''): ?><h2 class="hero-title"><?= e($s['heading']) ?></h2><?php endif; ?>
+                    <?php if ((string) ($s['text'] ?? '') !== ''): ?><p class="hero-text"><?= nl2br(e($s['text'])) ?></p><?php endif; ?>
+                    <?php if ((string) ($s['link_label'] ?? '') !== '' && (string) ($s['link_url'] ?? '') !== ''): ?>
+                        <?= Ui::buttons(['primary_label' => $s['link_label'], 'primary_url' => $s['link_url'], 'secondary_label' => '', 'secondary_url' => '']) ?>
+                    <?php endif; ?>
+                </div>
+                <div class="hero-media"><?= Ui::img((string) $s['image'], (string) ($s['image_alt'] ?? ''), 'rounded shadow') ?></div>
+            </div>
+        </div>
+    <?php endforeach; ?>
+    <div class="hero-controls" hidden>
+        <button type="button" class="hero-arrow" data-hero-step="-1" aria-label="Previous slide"><?= Icons::svg('arrow-left', 'icon', 20) ?></button>
+        <div class="hero-dots">
+            <?php for ($n = 0; $n < $total; $n++): ?><button type="button" data-hero-goto="<?= $n ?>" aria-label="Slide <?= $n + 1 ?> of <?= $total ?>"<?= $n === 0 ? ' aria-current="true"' : '' ?>><span></span></button><?php endfor; ?>
+        </div>
+        <button type="button" class="hero-arrow" data-hero-step="1" aria-label="Next slide"><?= Icons::svg('arrow-right', 'icon', 20) ?></button>
+        <button type="button" class="hero-arrow hero-pause" data-hero-pause aria-label="Pause slideshow" aria-pressed="false" hidden></button>
+    </div>
+</div>
+<?php endif; ?>

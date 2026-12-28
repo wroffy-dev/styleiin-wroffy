@@ -89,6 +89,13 @@ h3 { letter-spacing: -.015em; }
 /* Hero with a photo: the photo fills the panel and the text sits over it, bottom left. */
 .block-hero :is(.hero-bg, .hero-split:has(> .hero-inner > .hero-media)) { display: flex; align-items: flex-end; min-height: clamp(32rem, 84svh, 54rem); background: var(--secondary); color: #fff; }
 .block-hero :is(.hero-bg, .hero-split:has(> .hero-inner > .hero-media))::after { content: ""; position: absolute; inset: 0; z-index: 1; background: var(--scrim); pointer-events: none; }
+/* The product slides of a hero slideshow bring their own dark ground: shade only behind the text, so the part stays bright. */
+.block-hero .hero-slide.hero-split:not(:first-child):has(> .hero-inner > .hero-media)::after { background: linear-gradient(90deg, rgb(12 11 12 / .72) 0%, rgb(12 11 12 / .45) 34%, transparent 58%); }
+.block-hero .hero-slide.hero-split:not(:first-child):has(> .hero-inner > .hero-media)::before { opacity: .3; }
+@media (max-width: 900px) {
+  .block-hero .hero-slide.hero-split:not(:first-child):has(> .hero-inner > .hero-media)::after { background: linear-gradient(to top, rgb(12 11 12 / .94) 0%, rgb(12 11 12 / .8) 42%, transparent 72%); }
+  .block-hero .hero-slider .hero-slide.hero-split:has(> .hero-inner > .hero-media) .hero-inner { padding-bottom: 5.75rem; }
+}
 .block-hero .hero-split:has(> .hero-inner > .hero-media) .hero-inner { display: block; width: 100%; padding-block: clamp(7rem, 14vw, 10rem) clamp(2.5rem, 6vw, 4.5rem); }
 .block-hero .hero-split:has(> .hero-inner > .hero-media) .hero-content { position: relative; z-index: 2; max-width: 44rem; }
 .block-hero .hero-split:has(> .hero-inner > .hero-media) .hero-media { position: absolute; inset: 0; z-index: 0; margin: 0; }

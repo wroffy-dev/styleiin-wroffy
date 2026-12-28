@@ -131,3 +131,26 @@ test('media cards open with the item photo, or its icon large; a grid without ph
     assert_contains('features style-media no-photos"', $icons, 'a grid with no photos is marked');
     assert_not_contains('fit-cover', $icons, 'whole parts are shown by default');
 });
+
+test('a hero with more slides becomes a slideshow; without them its markup is unchanged', function () use ($renderOne): void {
+    $hero = ['layout' => 'contentImage', 'heading' => 'Precision parts', 'image' => '/assets/img/a.jpg', 'image_alt' => 'Plant'];
+    $plain = $renderOne('block.hero', $hero);
+    assert_not_contains('hero-slider', $plain);
+    assert_not_contains('hero-slide', $plain);
+
+    $slides = [
+        ['heading' => 'Grills & guards', 'text' => 'Etched', 'link_label' => 'Products', 'link_url' => '/products', 'image' => '/assets/img/b.jpg', 'image_alt' => 'Etched grill'],
+        ['heading' => 'No picture', 'image' => ''],
+    ];
+    $html = $renderOne('block.hero', $hero + ['slides' => $slides, 'slide_seconds' => '8']);
+    assert_contains('data-hero-slider data-autoplay="8000"', $html);
+    assert_same(2, substr_count($html, 'class="hero hero-slide'), 'a slide without an image is left out');
+    assert_same(1, substr_count($html, '<h1'), 'one h1: the other slides use h2');
+    assert_contains('Grills &amp; guards', $html);
+    assert_contains('alt="Etched grill"', $html);
+    assert_contains('aria-label="Slide 2 of 2"', $html);
+    assert_contains('class="hero-controls" hidden', $html, 'the controls appear only when the script can work them');
+
+    $text = $renderOne('block.hero', ['layout' => 'content', 'slides' => $slides] + $hero);
+    assert_not_contains('hero-slider', $text, 'only the text + image layout has slides');
+});

@@ -287,6 +287,56 @@
     go(0); restart();
   });
 
+  // --- hero slideshow -----------------------------------------------------------------
+  $$('[data-hero-slider]').forEach((box) => {
+    const slides = $$('.hero-slide', box), dots = $$('[data-hero-goto]', box), controls = $('.hero-controls', box), pause = $('[data-hero-pause]', box);
+    if (slides.length < 2 || !controls) return;
+    const time = parseInt(box.dataset.autoplay, 10) || 0;
+    const auto = time > 0 && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let i = 0, timer = null, began = 0, left = time, held = false, paused = false;
+    const stop = () => { if (timer) { clearTimeout(timer); timer = null; left = Math.max(400, left - (performance.now() - began)); } };
+    const run = () => { stop(); if (auto && !paused && !held && !document.hidden) { began = performance.now(); timer = setTimeout(() => { timer = null; go(i + 1); }, left); } box.classList.toggle('is-held', auto && held); box.classList.toggle('is-moving', auto && !paused); };
+    const go = (n) => {
+      stop();
+      const next = (n + slides.length) % slides.length;
+      if (next !== i) box.classList.add('has-moved');
+      i = next;
+      left = time;
+      // Slides out of view are out of reach too: no Tab stops, nothing for a screen reader.
+      slides.forEach((s, k) => { s.classList.toggle('is-active', k === i); s.inert = k !== i; });
+      dots.forEach((d, k) => { if (k === i) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); });
+      run();
+    };
+    const hold = (on) => { held = on; run(); };
+    controls.hidden = false;
+    box.style.setProperty('--hero-time', time + 'ms');
+    $$('[data-hero-step]', box).forEach((b) => b.addEventListener('click', () => go(i + parseInt(b.dataset.heroStep, 10))));
+    dots.forEach((d) => d.addEventListener('click', () => go(parseInt(d.dataset.heroGoto, 10))));
+    // Waits while the visitor points at the controls or a button, tabs into the hero, or the browser tab is
+    // hidden; the pause button stops it for good.
+    $$('a, button', box).forEach((el) => { el.addEventListener('mouseenter', () => hold(true)); el.addEventListener('mouseleave', () => hold(false)); });
+    box.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) hold(true); });
+    box.addEventListener('focusout', (e) => { if (!box.contains(e.relatedTarget)) hold(false); });
+    document.addEventListener('visibilitychange', () => (document.hidden ? stop() : run()));
+    if (pause && auto) {
+      pause.hidden = false;
+      pause.addEventListener('click', () => {
+        paused = !paused;
+        pause.setAttribute('aria-label', paused ? 'Play slideshow' : 'Pause slideshow');
+        pause.setAttribute('aria-pressed', String(paused));
+        run();
+      });
+    }
+    let x0 = null, y0 = 0;
+    box.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    box.addEventListener('touchend', (e) => {
+      if (x0 === null) return;
+      const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+      x0 = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) go(i + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+    go(0);
+  });
   // --- video facades: load the player only when asked -----------------------------------
   document.addEventListener('click', (e) => {
     const facade = e.target.closest('[data-video]');
