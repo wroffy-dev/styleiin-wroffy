@@ -231,18 +231,20 @@ test('the SHYPL package builds and imports with its own facility, exact shares a
 });
 
 test('the product galleries use only optimised, captioned photos of each company\'s own parts', function () use ($build): void {
-    $expect = ['styleiin.com' => ['india-', 24, ['Hydrographic printing', '3D stick-on', 'Vacuum formed']], 'shypl.in' => ['shypl-', 37, ['Door lighting', 'Lighted sills and trunk', 'Touch light', 'Speaker grills', 'Door sill guards', 'Window garnish']]];
+    $expect = ['styleiin.com' => ['india-', 62, ['Hydrographic printing', '3D stick-on', 'Vacuum formed', 'Flocking', 'Speaker grills', 'Door sill guards', 'Ambient light', 'Window garnish', 'Spare wheel cover']], 'shypl.in' => ['shypl-', 37, ['Door lighting', 'Lighted sills and trunk', 'Touch light', 'Speaker grills', 'Door sill guards', 'Window garnish']]];
     foreach ($expect as $name => [$prefix, $images, $groups]) {
         $zip = $build($name);
         $archive = new ZipArchive();
         $archive->open($zip);
         $manifest = json_decode((string) $archive->getFromName('manifest.json'), true);
         $file = array_values(array_filter($manifest['pages'], fn ($p) => $p['slug'] === 'products'))[0]['file'];
-        $gallery = null;
+        $gallery = null; // the page's galleries, taken together
         $find = static function (array $els) use (&$find, &$gallery): void {
             foreach ($els as $el) {
                 if (($el['type'] ?? '') === 'automotive_gallery') {
-                    $gallery = $el['settings'];
+                    // Publication rights are still open: every gallery says so.
+                    assert_contains('[To be confirmed', $el['settings']['intro'], 'photo rights placeholder');
+                    $gallery['images'] = array_merge($gallery['images'] ?? [], $el['settings']['images']);
                 }
                 $find($el['children'] ?? []);
             }
@@ -251,13 +253,11 @@ test('the product galleries use only optimised, captioned photos of each company
         assert_true($gallery !== null, "$name: the products page has a photo gallery");
         assert_same($images, count($gallery['images']), "$name: gallery size");
         assert_same($groups, array_values(array_unique(array_column($gallery['images'], 'group'))), "$name: filter groups");
-        // Publication rights are still open: the gallery says so.
-        assert_contains('[To be confirmed', $gallery['intro'], "$name: photo rights placeholder");
         foreach ($gallery['images'] as $img) {
             assert_same(1, preg_match('#^pkg:media/products/' . preg_quote($prefix, '#') . '[a-z0-9-]+\.jpg$#', $img['image']), "$name: only its own product photos ({$img['image']})");
             assert_true(trim($img['alt']) !== '' && trim($img['caption']) !== '', "$name: {$img['image']} has alt text and a caption");
-            // SHYPL names the vehicles of its own profile (client's request of 28 Dec 2026); audio brands stay out everywhere.
-            $names = $name === 'shypl.in' ? 'mercedes|burmester|bowers|devialet|ford' : 'toyota|honda|maruti|suzuki|swift|dzire|vitara|sienta|altis|nissan|ariya|corolla|nexa|hyryder|ford|hyundai|mitsubishi|mercedes|burmester|bowers|devialet|mialet|brezza';
+            // Vehicle names from the company profiles are allowed (client's request of 28 Dec 2026); audio brands stay out.
+            $names = 'mercedes|burmester|bowers|devialet|ford|damd|klc';
             assert_same(0, preg_match('/\b(' . $names . ')\b/i', $img['image'] . ' ' . $img['alt'] . ' ' . $img['caption']), "$name: no other brand names");
             $data = $archive->getFromName(substr($img['image'], 4));
             assert_true($data !== false, "$name: {$img['image']} is in the package");

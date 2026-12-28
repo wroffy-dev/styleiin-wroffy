@@ -1,4 +1,9 @@
-<?php use App\Cms\Icons; use App\Cms\Ui; ?>
+<?php
+use App\Cms\Icons;
+use App\Cms\Ui;
+
+$enquire = static fn (array $item): string => Ui::enquiryButton((string) ($c['enquiry_label'] ?? ''), (string) ($c['enquiry_form'] ?? ''), (string) $item['title'], 'btn-secondary btn-sm feature-enquire');
+?>
 <div class="container">
     <?= Ui::head($c, $h, $c['align']) ?>
     <?php if ($c['style'] === 'spotlight' && $c['items']): $sid = 'spot-' . bin2hex(random_bytes(3)); ?>
@@ -10,6 +15,7 @@
                     <?php if ($item['icon']): ?><span class="feature-icon"><?= Icons::svg($item['icon'], 'icon', 24) ?></span><?php endif; ?>
                     <?php if ($item['text']): ?><p><?= nl2br(e($item['text'])) ?></p><?php endif; ?>
                     <?php if ($item['link_label'] && $item['link_url']): ?><a class="text-link" href="<?= e(Ui::href($item['link_url'])) ?>"><?= e($item['link_label']) ?> <?= Icons::svg('arrow-right', 'icon', 14) ?></a><?php endif; ?>
+                    <?= $enquire($item) ?>
                 </div>
             <?php endforeach; ?>
         </div>
@@ -23,6 +29,7 @@
                         <?php if ($item['icon']): ?><span class="feature-icon"><?= Icons::svg($item['icon'], 'icon', 24) ?></span><?php endif; ?>
                         <?php if ($item['text']): ?><p><?= nl2br(e($item['text'])) ?></p><?php endif; ?>
                         <?php if ($item['link_label'] && $item['link_url']): ?><a class="text-link" href="<?= e(Ui::href($item['link_url'])) ?>"><?= e($item['link_label']) ?> <?= Icons::svg('arrow-right', 'icon', 14) ?></a><?php endif; ?>
+                        <?= $enquire($item) ?>
                     </div></div>
                 </div>
             <?php endforeach; ?>
@@ -39,6 +46,7 @@
                     <h3><?= e($item['title']) ?></h3>
                     <?php if ($item['text']): ?><p><?= nl2br(e($item['text'])) ?></p><?php endif; ?>
                     <?php if ($item['link_label'] && $item['link_url']): ?><a class="text-link stretched" href="<?= e(Ui::href($item['link_url'])) ?>"><?= e($item['link_label']) ?> <?= Icons::svg('arrow-right', 'icon', 14) ?></a><?php endif; ?>
+                    <?= $enquire($item) ?>
                 </div>
             </article>
         <?php endforeach; ?>
@@ -51,6 +59,7 @@
                 <h3><?= e($item['title']) ?></h3>
                 <?php if ($item['text']): ?><p><?= nl2br(e($item['text'])) ?></p><?php endif; ?>
                 <?php if ($item['link_label'] && $item['link_url']): ?><a class="text-link" href="<?= e(Ui::href($item['link_url'])) ?>"><?= e($item['link_label']) ?> <?= Icons::svg('arrow-right', 'icon', 14) ?></a><?php endif; ?>
+                <?= $enquire($item) ?>
             </article>
         <?php endforeach; ?>
     </div>

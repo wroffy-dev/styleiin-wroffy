@@ -54,7 +54,7 @@ $clear = ($hasImage || $isBg) && ($c['look'] ?? '') === 'clear' ? ' hero-clear' 
                     <?php if ((string) ($s['heading'] ?? '') !== ''): ?><h2 class="hero-title"><?= e($s['heading']) ?></h2><?php endif; ?>
                     <?php if ((string) ($s['text'] ?? '') !== ''): ?><p class="hero-text"><?= nl2br(e($s['text'])) ?></p><?php endif; ?>
                     <?php if ((string) ($s['link_label'] ?? '') !== '' && (string) ($s['link_url'] ?? '') !== ''): ?>
-                        <?= Ui::buttons(['primary_label' => $s['link_label'], 'primary_url' => $s['link_url'], 'secondary_label' => '', 'secondary_url' => '']) ?>
+                        <?= Ui::buttons(['primary_label' => $s['link_label'], 'primary_url' => $s['link_url'], 'secondary_label' => '', 'secondary_url' => '', 'heading' => (string) ($s['heading'] ?? '')]) ?>
                     <?php endif; ?>
                 </div>
                 <div class="hero-media"><?= Ui::img((string) $s['image'], (string) ($s['image_alt'] ?? ''), 'rounded shadow') ?></div>

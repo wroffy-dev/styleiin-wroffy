@@ -184,7 +184,7 @@ final class Blocks
         $cols = static fn (string $d = '3') => ['columns', 'select', 'Columns (desktop)', $d, ['choices' => ['1' => '1', '2' => '2', '3' => '3', '4' => '4', '5' => '5', '6' => '6']]];
         $buttons = [
             ['primary_label', 'text', 'Primary button label', '', ['max' => 60]],
-            ['primary_url', 'url', 'Primary button link', '', ['help' => 'A path (/contact), a full URL, #popup-ID to open a popup, or #form to scroll to the form.']],
+            ['primary_url', 'url', 'Primary button link', '', ['help' => 'A path (/contact), a full URL, #popup-ID to open a popup, #form to scroll to the form, or #form-NAME to open that form in a dialog.']],
             ['secondary_label', 'text', 'Secondary button label', '', ['max' => 60]],
             ['secondary_url', 'url', 'Secondary button link', ''],
         ];
@@ -274,6 +274,8 @@ final class Blocks
                         ['image_alt', 'text', 'Photo description', '', ['max' => 200]],
                     ]]],
                     ['media_fit', 'select', 'Media cards: photos', 'contain', ['choices' => ['contain' => 'Show the whole part (cut-outs on white)', 'cover' => 'Fill the panel (photos taken in place)'], 'showWhen' => ['style' => ['media']]]],
+                    ['enquiry_label', 'text', 'Enquiry button on each card', '', ['max' => 40, 'help' => 'Optional, e.g. "Enquire now". It opens the form below in a dialog; the card\'s title is stored with the enquiry.']],
+                    ['enquiry_form', 'form', 'Enquiry button: form', ''],
                     ['more_label', 'text', 'Link below the grid', '', ['max' => 60, 'help' => 'Optional. One link for the whole grid, e.g. "All products", instead of a link on a single card.']],
                     ['more_url', 'url', 'Link below the grid: address', ''],
                     $alignC,

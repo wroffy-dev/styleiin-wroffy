@@ -7,6 +7,7 @@ namespace App\Cms;
 use App\Core\DB;
 use App\Core\Sanitizer;
 use App\Services\Countries;
+use App\Services\Forms;
 use App\Services\Money;
 
 /** Small render helpers shared by block templates. */
@@ -40,13 +41,17 @@ final class Ui
 
     /**
      * A button. "#popup-12" opens popup 12; "#form" opens the section's form;
-     * anything else is an ordinary link.
+     * "#form-contact" opens the form "contact" in a dialog ($about: what the enquiry
+     * is about); anything else is an ordinary link.
      */
-    public static function button(string $label, string $url, string $variant = 'primary', string $extra = ''): string
+    public static function button(string $label, string $url, string $variant = 'primary', string $extra = '', string $about = ''): string
     {
         $label = trim($label);
         if ($label === '') {
             return '';
+        }
+        if (preg_match('/^#form-([a-z0-9-]+)$/', trim($url), $m)) {
+            return self::enquiryButton($label, $m[1], $about, 'btn-' . $variant . ($extra ? ' ' . $extra : ''));
         }
         $href = self::href($url) ?: '#';
         $attrs = '';
@@ -58,11 +63,28 @@ final class Ui
             . ($external ? ' target="_blank" rel="noopener"' : '') . '>' . e($label) . '</a>';
     }
 
+    /**
+     * A button that opens a form in the page's dialog (site.js). $about, such as a
+     * product's name, heads the dialog and is stored with the lead as its placement.
+     * Nothing without a label, or when the form is missing or switched off.
+     */
+    public static function enquiryButton(string $label, string $formSlug, string $about = '', string $class = 'btn-secondary btn-sm'): string
+    {
+        $label = trim($label);
+        if ($label === '' || !Forms::bySlug($formSlug)) {
+            return '';
+        }
+        $about = mb_substr(trim($about), 0, 160);
+        return '<button class="btn ' . e($class) . '" type="button" aria-haspopup="dialog" data-cta-form="' . e($formSlug) . '" data-cta-label="' . e($label) . '"'
+            . ' data-cta-location="' . e($about) . '" data-cta-about="' . e($about) . '">' . e($label)
+            . ($about !== '' ? '<span class="sr-only">: ' . e($about) . '</span>' : '') . '</button>';
+    }
+
     /** @param array<string,mixed> $c */
     public static function buttons(array $c, string $class = 'btn-row'): string
     {
-        $html = self::button((string) ($c['primary_label'] ?? ''), (string) ($c['primary_url'] ?? ''), 'primary', 'btn-lg')
-            . self::button((string) ($c['secondary_label'] ?? ''), (string) ($c['secondary_url'] ?? ''), 'secondary', 'btn-lg');
+        $html = self::button((string) ($c['primary_label'] ?? ''), (string) ($c['primary_url'] ?? ''), 'primary', 'btn-lg', (string) ($c['heading'] ?? ''))
+            . self::button((string) ($c['secondary_label'] ?? ''), (string) ($c['secondary_url'] ?? ''), 'secondary', 'btn-lg', (string) ($c['heading'] ?? ''));
         return $html === '' ? '' : '<div class="' . e($class) . '">' . $html . '</div>';
     }
 

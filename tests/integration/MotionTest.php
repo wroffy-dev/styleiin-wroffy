@@ -6,6 +6,7 @@ use App\Builder\Layout;
 use App\Builder\Renderer;
 use App\Cms\Ui;
 use App\Core\DB;
+use App\Services\Forms;
 use App\Services\Settings;
 
 /** Render one element (widget or block.*) the way the site, or the editor, does. */
@@ -158,4 +159,29 @@ test('a hero with more slides becomes a slideshow; without them its markup is un
     $text = $renderOne('block.hero', ['layout' => 'content', 'slides' => $slides, 'look' => 'clear'] + $hero);
     assert_not_contains('hero-clear', $text, 'a hero without a photo has no clear look');
     assert_not_contains('hero-slider', $text, 'only the text + image layout has slides');
+});
+
+test('an enquiry button under each product opens its form in a dialog and names the product', function () use ($renderOne): void {
+    $id = DB::insert('forms', ['name' => 'Part enquiry', 'slug' => 'part-enquiry', 'submit_label' => 'Send', 'success_message' => 'Thanks', 'is_active' => 1, 'creates_lead' => 1, 'lead_source' => 'Website Form', 'design' => []]);
+    Forms::clearCache();
+    $items = [['icon' => 'grid', 'title' => 'Grill "A" & guard', 'text' => '', 'link_label' => 'How it is made', 'link_url' => '/made', 'image' => '', 'image_alt' => ''], ['icon' => 'grid', 'title' => 'Garnish', 'text' => '', 'link_label' => '', 'link_url' => '', 'image' => '', 'image_alt' => '']];
+    $button = 'data-cta-form="part-enquiry"';
+    foreach (['cards', 'media', 'bordered', 'accordion', 'spotlight'] as $style) {
+        $html = $renderOne('block.featureGrid', ['style' => $style, 'items' => $items, 'enquiry_label' => 'Enquire now', 'enquiry_form' => 'part-enquiry']);
+        assert_same(2, substr_count($html, $button), "$style: one button per card");
+        assert_contains('data-cta-location="Grill &quot;A&quot; &amp; guard"', $html, 'the product goes with the lead, escaped');
+        assert_contains('href="/made"', $html, 'the card keeps its own link');
+    }
+    assert_not_contains('data-cta-form', $renderOne('block.featureGrid', ['items' => $items]), 'no button unless one is set');
+    assert_not_contains('data-cta-form', $renderOne('block.featureGrid', ['items' => $items, 'enquiry_label' => 'Enquire now', 'enquiry_form' => 'missing']), 'no dead button when the form is gone');
+
+    $gallery = $renderOne('automotive_gallery', ['images' => [['image' => '/assets/img/a.jpg', 'alt' => 'Etched grill', 'caption' => 'Speaker grill', 'group' => '']], 'enquiry_label' => 'Enquire now', 'enquiry_form' => 'part-enquiry']);
+    assert_same(1, substr_count($gallery, $button));
+    assert_contains('data-cta-about="Speaker grill"', $gallery);
+
+    $hero = $renderOne('block.hero', ['layout' => 'contentImage', 'heading' => 'Parts', 'image' => '/assets/img/a.jpg', 'slides' => [['heading' => 'Mirror covers', 'image' => '/assets/img/b.jpg', 'link_label' => 'Enquire now', 'link_url' => '#form-part-enquiry']]]);
+    assert_contains('data-cta-about="Mirror covers"', $hero, 'a "#form-NAME" link opens the form and names the slide');
+    DB::delete('form_fields', ['form_id' => $id]);
+    DB::delete('forms', ['id' => $id]);
+    Forms::clearCache();
 });

@@ -425,6 +425,7 @@ html .page-hero::before, html .mfg-stats .mfg-grid::before { background: var(--a
 .mfg-gallery-grid figure { overflow: hidden; border-radius: var(--card-radius); background: color-mix(in srgb, var(--secondary) 4%, #f6f6f7); box-shadow: var(--sc-shadow); }
 .mfg-gallery-grid figure > img { border-radius: 0; mix-blend-mode: multiply; }
 .mfg-gallery-grid figcaption { position: relative; z-index: 2; margin: 0; padding: .85rem 1rem .95rem; background: var(--s-card, var(--bg)); color: var(--text); font-size: .9rem; text-align: left; }
+.mfg-enquire { padding: 0 1rem 1rem; background: var(--s-card, var(--bg)); }
 
 @media (prefers-reduced-motion: reduce) {
   .features .feature, .features .feature::before, .feature-media img, .feature-media.is-icon > span, .mfg-gallery-grid figure, .mfg-gallery-grid figure > img { transition: none !important; }

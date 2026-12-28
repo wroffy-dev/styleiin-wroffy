@@ -460,6 +460,8 @@ figcaption { color: var(--muted); font-size: .875rem; margin-top: .6rem; text-al
 dialog { border: 0; padding: 0; border-radius: calc(var(--card-radius) * 1.25); box-shadow: var(--shadow-lg); max-width: min(560px, calc(100vw - 2rem)); width: 100%; color: var(--text); background: var(--bg); }
 dialog::backdrop { background: rgb(11 27 52 / .55); backdrop-filter: blur(3px); }
 .form-dialog > div { padding: 2rem; }
+.form-dialog h2 { font-size: 1.6rem; margin: 0 2.5rem .75rem 0; }
+@media (min-width: 600px) { .form-dialog .lead-form.cols-2 .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .dialog-close { position: absolute; top: .6rem; right: .8rem; width: 36px; height: 36px; border: 0; background: var(--surface); border-radius: 50%; font-size: 1.5rem; line-height: 1; cursor: pointer; color: var(--text); z-index: 2; }
 .popup { max-width: min(720px, calc(100vw - 2rem)); }
 .popup-body { display: grid; } .popup-body.has-image { grid-template-columns: 1fr 1.2fr; }
@@ -1024,6 +1026,18 @@ html.bx-nav-locked, html.bx-nav-locked body { overflow: hidden; }
 .feature-body h3 { margin: 0 0 .5rem; }
 .feature-body p { margin-bottom: 1rem; }
 .feature-body .text-link { margin-top: auto; }
+/* "Enquire now" under a product: at the foot of its card, above the card's own link and the photo's zoom button. */
+.feature-enquire { position: relative; z-index: 2; align-self: flex-start; min-height: 44px; margin-top: 1rem; }
+.feature-body .feature-enquire { margin-top: auto; }
+.features:is(.style-cards, .style-bordered) .feature:has(> .feature-enquire) { display: flex; flex-direction: column; align-items: flex-start; }
+.features:is(.style-cards, .style-bordered) .feature > .feature-enquire { margin-top: auto; }
+.features:is(.style-cards, .style-bordered) .feature:has(> .feature-enquire) > p { margin-bottom: 1rem; }
+.feature-body .text-link + .feature-enquire { margin-top: 1rem; }
+.mfg-gallery-grid li:has(.mfg-enquire) figure { display: flex; flex-direction: column; height: 100%; }
+.mfg-gallery-grid li:has(.mfg-enquire) figcaption { flex: 1; }
+.mfg-enquire { position: relative; z-index: 2; padding: .75rem 0 0; }
+.mfg-enquire .btn { min-height: 44px; }
+.cta-about { margin: -.25rem 2rem 1.25rem 0; font-weight: 600; color: var(--brand); }
 
 /* --- gallery: zoom button and lightbox ------------------------------------------------- */
 .mfg-gallery-grid figure { position: relative; }

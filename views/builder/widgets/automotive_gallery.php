@@ -42,6 +42,7 @@ $filters = $s['filters'] && count($groups) > 1;
             <li data-group="<?= e($it['slug']) ?>"><figure>
                 <?= Ui::img((string) $it['image'], (string) ($it['alt'] ?: $it['caption']), '', $i > 3) ?>
                 <?php if ($it['caption'] !== ''): ?><figcaption><?= e($it['caption']) ?></figcaption><?php endif; ?>
+                <?php if (($s['enquiry_label'] ?? '') !== ''): ?><div class="mfg-enquire"><?= Ui::enquiryButton((string) $s['enquiry_label'], (string) ($s['enquiry_form'] ?? ''), (string) ($it['caption'] ?: $it['alt'])) ?></div><?php endif; ?>
             </figure></li>
         <?php endforeach; ?>
     </ul>

@@ -766,6 +766,8 @@ final class Elements
                         C::c('text', 'caption', 'Caption', '', ['max' => 200]),
                         C::c('text', 'group', 'Filter group', '', ['max' => 60, 'help' => 'e.g. Stamping, Assembly. Images with the same group are filtered together.']),
                     ]]),
+                    C::c('text', 'enquiry_label', 'Enquiry button under each photo', '', ['max' => 40, 'help' => 'Optional, e.g. "Enquire now". It opens the form below in a dialog; the photo\'s caption is stored with the enquiry.']),
+                    C::c('form', 'enquiry_form', 'Enquiry button: form', ''),
                     C::c('switch', 'filters', 'Show filter buttons', true),
                     C::c('text', 'all_label', 'Label for "all"', 'All', ['max' => 40, 'showWhen' => ['filters' => [true]]]),
                     $columns('3', ['2' => '2', '3' => '3', '4' => '4']),

@@ -175,7 +175,16 @@
       const res = await fetch('/forms/render/' + encodeURIComponent(key) + '?' + params, { headers: { Accept: 'text/html' } });
       if (!res.ok) throw new Error('missing');
       body.innerHTML = await res.text();
-      const first = body.querySelector('input:not([type=hidden]), select, textarea');
+      // What the enquiry is about (a product's name) heads the form.
+      if (btn.dataset.ctaAbout) {
+        const about = document.createElement('p');
+        about.className = 'cta-about';
+        about.textContent = btn.dataset.ctaAbout;
+        const title = body.querySelector('h2');
+        if (title) title.after(about); else body.prepend(about);
+      }
+      // Not the hidden trap field for bots: a visitor typing there would be taken for one.
+      const first = $$('input:not([type=hidden]), select, textarea', body).find((el) => !el.closest('.hp'));
       if (first) first.focus();
     } catch (err) {
       body.innerHTML = '<p>Sorry, the form could not be loaded. Please use the contact page.</p>';
@@ -198,7 +207,7 @@
     const close = e.target.closest('[data-close-dialog]');
     if (close) close.closest('dialog').close();
     const scroll = e.target.closest('[data-scroll-to]');
-    if (scroll) { const t = document.getElementById(scroll.dataset.scrollTo); if (t) { const i = t.querySelector('input:not([type=hidden])'); smoothTo(t, i ? () => i.focus() : null); } }
+    if (scroll) { const t = document.getElementById(scroll.dataset.scrollTo); if (t) { const i = $$('input:not([type=hidden])', t).find((el) => !el.closest('.hp')); smoothTo(t, i ? () => i.focus() : null); } }
     const link = e.target.closest('a[href="#form"]');
     if (link) { const t = document.getElementById('form'); if (t) { e.preventDefault(); smoothTo(t); } }
     const copy = e.target.closest('[data-copy-link]');
