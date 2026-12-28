@@ -151,6 +151,11 @@ test('a hero with more slides becomes a slideshow; without them its markup is un
     assert_contains('aria-label="Slide 2 of 2"', $html);
     assert_contains('class="hero-controls" hidden', $html, 'the controls appear only when the script can work them');
 
-    $text = $renderOne('block.hero', ['layout' => 'content', 'slides' => $slides] + $hero);
+    assert_not_contains('hero-clear', $html);
+    $clear = $renderOne('block.hero', $hero + ['slides' => $slides, 'look' => 'clear']);
+    assert_same(2, substr_count($clear, ' hero-clear'), 'the clear look covers every slide');
+
+    $text = $renderOne('block.hero', ['layout' => 'content', 'slides' => $slides, 'look' => 'clear'] + $hero);
+    assert_not_contains('hero-clear', $text, 'a hero without a photo has no clear look');
     assert_not_contains('hero-slider', $text, 'only the text + image layout has slides');
 });

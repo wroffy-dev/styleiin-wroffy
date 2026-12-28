@@ -117,6 +117,17 @@ h3 { letter-spacing: -.015em; }
 .block-hero .hero:not(.hero-split, .hero-bg) .hero-title { font-size: var(--s-h, clamp(2.4rem, 4.6vw, 4rem)); }
 .block-hero .hero-content > :last-child { margin-bottom: 0; }
 
+/* "Small headline, clear photo": few words, one outlined button and only a soft shade along the foot, behind the text and the slide controls. */
+.block-hero .hero.hero-clear:is(.hero-bg, .hero-split:has(> .hero-inner > .hero-media))::before { display: none; }
+.block-hero .hero.hero-clear:is(.hero-bg, .hero-split:has(> .hero-inner > .hero-media))::after { background: linear-gradient(to top, rgb(12 11 12 / .62) 0%, rgb(12 11 12 / .34) 20%, rgb(12 11 12 / 0) 44%), radial-gradient(56% 62% at 6% 92%, rgb(12 11 12 / .6) 0%, rgb(12 11 12 / .44) 48%, rgb(12 11 12 / 0) 100%); }
+.block-hero .hero.hero-clear:is(.hero-bg, .hero-split:has(> .hero-inner > .hero-media)) .hero-title { font-size: var(--s-h, clamp(1.75rem, 2.9vw, 2.75rem)); line-height: 1.12; letter-spacing: -.02em; max-width: 20em; margin-bottom: 1.25rem; text-shadow: 0 1px 14px rgb(0 0 0 / .45); }
+.block-hero .hero.hero-clear:is(.hero-bg, .hero-split:has(> .hero-inner > .hero-media)) .btn-primary { background: rgb(12 11 12 / .28); border-color: rgb(255 255 255 / .75); color: #fff; }
+.block-hero .hero.hero-clear:is(.hero-bg, .hero-split:has(> .hero-inner > .hero-media)) .btn-primary:hover { background: #fff; color: var(--secondary); }
+@media (max-width: 900px) {
+  .block-hero .hero.hero-clear:is(.hero-bg, .hero-split:has(> .hero-inner > .hero-media))::after { background: linear-gradient(to top, rgb(12 11 12 / .8) 0%, rgb(12 11 12 / .5) 26%, transparent 50%); }
+  .block-hero .hero.hero-clear .btn-row .btn { flex: 0 1 auto; }
+}
+
 /* Everything on a dark ground: hero panels, dark sections, calls to action. */
 :is(.block-hero .hero:not(.hero-split, .hero-bg), .block-hero .hero-bg, .block-hero .hero-split:has(> .hero-inner > .hero-media), .cms-section.preset-dark, .cta) {
   --muted: var(--on-dark-muted); --s-heading: #fff;

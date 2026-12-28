@@ -218,6 +218,7 @@ final class Blocks
                     ['image', 'image', 'Image', '', ['showWhen' => ['layout' => ['contentImage', 'backgroundImage']]]],
                     ['image_alt', 'text', 'Image alt text', '', ['max' => 200, 'showWhen' => ['layout' => ['contentImage']]]],
                     ['image_side', 'select', 'Image side', 'right', ['choices' => ['right' => 'Right', 'left' => 'Left'], 'showWhen' => ['layout' => ['contentImage']]]],
+                    ['look', 'select', 'Text over the photo', '', ['choices' => ['' => 'Large headline, dark shade', 'clear' => 'Small headline, clear photo'], 'showWhen' => ['layout' => ['contentImage', 'backgroundImage']], 'help' => 'For a clear photo keep the headline to a few words, leave the description empty and use one button.']],
                     ['split', 'select', 'Text column width', '50', ['choices' => ['40' => '40%', '45' => '45%', '50' => '50%', '55' => '55%', '60' => '60%', '65' => '65%'], 'showWhen' => ['layout' => ['contentImage', 'contentForm']]]],
                     ['slides', 'repeater', 'More slides', [], ['showWhen' => ['layout' => ['contentImage']], 'limit' => 8, 'help' => 'Optional. With slides the hero becomes a slideshow: the headline and image above come first, then these.', 'fields' => [
                         ['eyebrow', 'text', 'Small text above', '', ['max' => 80]],

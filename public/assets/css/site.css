@@ -308,6 +308,9 @@ figcaption { color: var(--muted); font-size: .875rem; margin-top: .6rem; text-al
 .hero-slider { position: relative; display: grid; }
 .hero-slide { grid-area: 1 / 1; min-width: 0; z-index: 0; opacity: 0; visibility: hidden; transition: opacity 0s .9s, visibility 0s .9s; }
 .hero-slide.is-active { z-index: 1; opacity: 1; visibility: visible; transition: opacity .9s ease; }
+/* The words of the slide that leaves go first, so two headlines never show on top of each other. */
+.hero-slide .hero-content { transition: opacity .18s linear; }
+.hero-slider.has-moved .hero-slide:not(.is-active) .hero-content { opacity: 0; }
 .hero-slider.has-moved .hero-slide.is-active .hero-content { animation: hero-slide-in .9s cubic-bezier(.22, 1, .36, 1) .15s backwards; }
 .hero-slider.is-moving .hero-slide.is-active .hero-media { animation: hero-slide-zoom 9s ease-out both; }
 @keyframes hero-slide-in { from { opacity: 0; translate: 0 28px; } }
@@ -333,7 +336,7 @@ figcaption { color: var(--muted); font-size: .875rem; margin-top: .6rem; text-al
   .hero-controls { left: 1.25rem; right: 1.25rem; justify-content: center; }
   .hero-controls [data-hero-step] { display: none; } /* swipe instead */
   .hero-slider .hero-slide.hero-split:has(> .hero-inner > .hero-media) .hero-inner { padding-bottom: 5.75rem; }
-  .hero-slide .hero-media img { object-position: 74% 50%; }
+  .hero-slide:not(:first-child) .hero-media img { object-position: 74% 50%; } /* product slides keep the part on the right */
 }
 @media (prefers-reduced-motion: reduce) { .hero-slide, .hero-slide.is-active { transition: none; } .hero-slider .hero-content, .hero-slider .hero-media { animation: none !important; } }
 .slider { position: relative; overflow: hidden; border-radius: var(--card-radius); }

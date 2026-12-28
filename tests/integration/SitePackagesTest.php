@@ -168,7 +168,7 @@ test('the SHYPL package builds and imports with its own facility, exact shares a
 
     // No customer or vehicle names from the company profile.
     foreach ($strings as $s) {
-        assert_same(0, preg_match('/\b(toyota|honda|maruti|suzuki|swift|dzire|vitara|sienta|altis|rav-?4)\b/i', $s), 'no customer or vehicle names: ' . $s);
+        assert_same(0, preg_match('/\b(toyota|honda|maruti|suzuki|swift|dzire|vitara|sienta|altis|rav-?4|nissan|ariya|corolla)\b/i', $s), 'no customer or vehicle names: ' . $s);
         // Certificates are named only inside a placeholder until the client verifies them.
         if (preg_match('/ISO \d{4,5}|IATF/', $s)) {
             assert_contains('[To be confirmed', $s, 'certificates only inside a placeholder');
@@ -229,7 +229,7 @@ test('the SHYPL package builds and imports with its own facility, exact shares a
 });
 
 test('the product galleries use only optimised, captioned photos of each company\'s own parts', function () use ($build): void {
-    $expect = ['styleiin.com' => ['india-', 24, ['Hydrographic printing', '3D stick-on', 'Vacuum formed']], 'shypl.in' => ['shypl-', 5, ['Speaker grills', 'Door sill guards']]];
+    $expect = ['styleiin.com' => ['india-', 24, ['Hydrographic printing', '3D stick-on', 'Vacuum formed']], 'shypl.in' => ['shypl-', 15, ['Door lighting', 'Lighted sills', 'Touch light', 'Speaker grills', 'Door sill guards']]];
     foreach ($expect as $name => [$prefix, $images, $groups]) {
         $zip = $build($name);
         $archive = new ZipArchive();
@@ -254,7 +254,7 @@ test('the product galleries use only optimised, captioned photos of each company
         foreach ($gallery['images'] as $img) {
             assert_same(1, preg_match('#^pkg:media/products/' . preg_quote($prefix, '#') . '[a-z0-9-]+\.jpg$#', $img['image']), "$name: only its own product photos ({$img['image']})");
             assert_true(trim($img['alt']) !== '' && trim($img['caption']) !== '', "$name: {$img['image']} has alt text and a caption");
-            assert_same(0, preg_match('/\b(toyota|honda|maruti|suzuki|swift|nexa|hyryder|ford|hyundai|mitsubishi|mercedes|burmester|bowers|mialet|brezza)\b/i', $img['image'] . ' ' . $img['alt'] . ' ' . $img['caption']), "$name: no vehicle or audio brand names");
+            assert_same(0, preg_match('/\b(toyota|honda|maruti|suzuki|swift|dzire|vitara|sienta|altis|nissan|ariya|corolla|nexa|hyryder|ford|hyundai|mitsubishi|mercedes|burmester|bowers|mialet|brezza)\b/i', $img['image'] . ' ' . $img['alt'] . ' ' . $img['caption']), "$name: no vehicle or audio brand names");
             $data = $archive->getFromName(substr($img['image'], 4));
             assert_true($data !== false, "$name: {$img['image']} is in the package");
             assert_true(strlen($data) <= 400 * 1024, "$name: {$img['image']} is at most 400 KB");
