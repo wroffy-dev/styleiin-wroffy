@@ -91,7 +91,7 @@ test('a package sets the legal name and default share image only when it replace
             $zip->addFromString('manifest.json', (string) json_encode([
                 'format' => 'site-package', 'version' => 1, 'name' => 'seo.example',
                 'pages' => [['file' => 'pages/p.json', 'title' => 'Seo import', 'slug' => 'seo-import', 'schema_type' => 'CollectionPage',
-                    'og_image' => 'pkg:media/share/seo-share.png', 'og_image_alt' => 'The plant gate']],
+                    'og_image' => 'pkg:media/share/seo-share.png', 'og_image_alt' => 'The plant gate', 'primary_keywords' => 'plant gate, etched parts']],
                 'settings' => [
                     'website' => ['site_name' => 'Example Industries', 'legal_name' => 'Example Industries Private Limited', 'smooth_scroll' => true, 'contact_email' => 'not-allowed@example.com'],
                     'seo' => ['default_og_image' => 'pkg:media/share/seo-share.png', 'default_description' => 'Parts made in India.', 'noindex_site' => true],
@@ -135,6 +135,7 @@ test('a package sets the legal name and default share image only when it replace
 
         $page = DB::first("SELECT * FROM pages WHERE slug = 'seo-import' AND deleted_at IS NULL");
         assert_same('CollectionPage', $page['schema_type']);
+        assert_same('plant gate, etched parts', $page['primary_keywords'], 'a package carries its primary keywords');
         assert_same($share, DB::value('SELECT url FROM media WHERE id = ?', [$page['og_image_id']]));
         $html = dispatch(fake_request('GET', '/seo-import'))->body;
         assert_contains('"legalName":"Example Industries Private Limited"', $html);
@@ -149,4 +150,47 @@ test('a package sets the legal name and default share image only when it replace
         }
         Settings::flush();
     }
+});
+
+test('the SEO checks read a page builder page as visitors see it', function () use ($india): void {
+    $layout = App\Builder\Layout::normalize(['elements' => [['type' => 'container', 'children' => [
+        ['type' => 'heading', 'settings' => ['title' => 'Etched speaker grills', 'tag' => 'h1']],
+        ['type' => 'text', 'settings' => ['content' => '<p>' . str_repeat('Stainless steel grills are photo chemically etched and press formed at the plant. ', 6) . '</p>']],
+        ['type' => 'heading', 'settings' => ['title' => 'How are the grills made?', 'tag' => 'h2']],
+        ['type' => 'image', 'settings' => ['src' => '/media/seo-test/grill.jpg', 'alt' => 'An etched speaker grill']],
+        ['type' => 'image', 'settings' => ['src' => '/media/seo-test/line.jpg', 'alt' => '']],
+        ['type' => 'button', 'settings' => ['text' => 'Contact us', 'link' => '/contact']],
+        ['type' => 'accordion', 'settings' => ['schema' => true, 'items' => [['title' => 'Which finishes are offered?', 'content' => '<p>Brushed and mirror finishes.</p>']]]],
+    ]]]]);
+    $id = DB::insert('pages', ['country_id' => $india(), 'title' => 'Builder SEO page', 'slug' => 'builder-seo-' . bin2hex(random_bytes(3)), 'status' => 'PUBLISHED', 'published_at' => now(),
+        'seo_description' => 'Etched stainless steel speaker grills, made at the plant, in a description long enough to pass.',
+        'primary_keywords' => 'speaker grills', 'editor' => 'builder', 'builder_layout' => App\Builder\Layout::encode($layout)]);
+    $report = App\Services\SeoAnalysis::forPage(DB::first('SELECT * FROM pages WHERE id = ?', [$id]));
+    $labels = array_column($report['checks'], 'status', 'label');
+
+    assert_false(isset($labels['0 words of content']), 'the words in builder elements are counted');
+    $words = (int) preg_replace('/\D.*/', '', (string) array_values(array_filter(array_keys($labels), static fn ($l) => str_ends_with($l, 'words of content')))[0]);
+    assert_true($words >= 70, "builder text is counted ($words words)");
+    assert_same('pass', $labels['Has one main heading (H1)'] ?? null);
+    assert_same('warn', $labels['1 of 2 images have alt text'] ?? null, 'the image without alt text is caught');
+    assert_true(isset($labels['FAQ with 1 question(s) (FAQPage schema)']), 'an accordion with FAQ schema counts as an FAQ');
+    $kw = array_values(array_filter(array_keys($labels), static fn ($l) => str_starts_with($l, 'Keyword "speaker grills"')))[0] ?? '';
+    assert_not_contains(' 0 mention', $kw, 'the keyword is found in builder text');
+});
+
+test('the SEO reader skips hidden copies, scripts and in-page links', function (): void {
+    $r = App\Services\SeoAnalysis::readHtml(
+        '<h1>Main</h1><h2>Second</h2><h1>Third</h1>'
+        . '<ul><li>Since 2003</li></ul><ul aria-hidden="true"><li>Since 2003</li></ul>'
+        . '<script>var hidden = "do not count these words";</script>'
+        . '<a href="/about">About</a><a href="#top">Top</a><a href="javascript:void(0)">x</a>'
+        . '<img src="a.jpg" alt="Plant"><img src="b.jpg" alt="" role="presentation">'
+    );
+    assert_same(2, $r['h1']);
+    assert_same(['Main', 'Second', 'Third'], $r['headings']);
+    assert_same(1, substr_count($r['text'], 'Since 2003'), 'the hidden copy of a scrolling strip is not counted twice');
+    assert_not_contains('do not count', $r['text']);
+    assert_same(1, $r['links']);
+    assert_same(1, $r['images'], 'a decorative image is left out');
+    assert_same(1, $r['imagesWithAlt']);
 });

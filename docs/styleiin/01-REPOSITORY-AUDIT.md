@@ -63,7 +63,7 @@ CSRF, rate limiting, sanitiser, crypto, security headers/CSP, audit log, backups
 cron, media library + storage drivers, upload validation, redirects + 404 log,
 sitemap/robots, blog, forms + submissions, page management, navigation manager,
 header/footer builder, builder templates, revisions, JSON import/export, site import,
-staff/roles/permissions, recycle bin, email (SMTP) + templates, consent banner and
+staff/roles/permissions, recycle bin, email (SMTP) + templates, and
 marketing tags (GA4/GTM), maintenance mode, `/health` and `/ready`.
 
 ### 2.2 Reuse with modification

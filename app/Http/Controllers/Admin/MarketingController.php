@@ -48,7 +48,7 @@ final class MarketingController extends AdminController
                 throw ValidationException::with($key, 'That ID does not look right for this vendor.');
             }
         }
-        foreach (['ga4_enabled', 'gtm_enabled', 'google_ads_enabled', 'meta_pixel_enabled', 'microsoft_uet_enabled', 'hotjar_enabled', 'linkedin_enabled', 'tiktok_enabled', 'consent_required'] as $k) {
+        foreach (['ga4_enabled', 'gtm_enabled', 'google_ads_enabled', 'meta_pixel_enabled', 'microsoft_uet_enabled', 'hotjar_enabled', 'linkedin_enabled', 'tiktok_enabled'] as $k) {
             $input[$k] ??= '';
         }
         $before = Settings::group('tracking');
@@ -62,10 +62,10 @@ final class MarketingController extends AdminController
     {
         $this->authorize('marketing.scripts');
         $d = $this->validate(['id' => 'nullable|int', 'name' => 'required|max:120', 'placement' => 'required|in:HEAD,BODY_START,BODY_END',
-            'environment' => 'required|in:ALL,PRODUCTION,DEVELOPMENT', 'is_active' => 'bool', 'requires_consent' => 'bool', 'code' => 'required|max:65000']);
+            'environment' => 'required|in:ALL,PRODUCTION,DEVELOPMENT', 'is_active' => 'bool', 'code' => 'required|max:65000']);
         $before = $d['id'] ? DB::first('SELECT * FROM tracking_scripts WHERE id = ?', [$d['id']]) : null;
         $row = ['name' => Sanitizer::line((string) $d['name'], 120), 'placement' => $d['placement'], 'environment' => $d['environment'],
-            'is_active' => $d['is_active'] ? 1 : 0, 'requires_consent' => $d['requires_consent'] ? 1 : 0, 'code' => (string) $this->request->body['code']];
+            'is_active' => $d['is_active'] ? 1 : 0, 'code' => (string) $this->request->body['code']];
         if ($before) {
             DB::update('tracking_scripts', $row, ['id' => $before['id']]);
             $id = (int) $before['id'];

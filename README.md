@@ -247,7 +247,7 @@ Error details are never shown on a live site. **Keep a copy of the encryption ke
 | Navigation menus (header, footer, legal, mobile) | Admin → Navigation |
 | SEO: meta, JSON-LD, sitemap, robots, SEO/AEO/GEO scoring | Admin → SEO; `/sitemap.xml`, `/robots.txt` |
 | Redirects, 404 log, URL registry | Admin → Redirects. Old slugs redirect automatically when a slug changes, and loops are refused. |
-| Marketing tags (GA4, GTM, Meta Pixel, …) behind a consent banner | Admin → Marketing |
+| Marketing tags (GA4, GTM, Meta Pixel, …) | Admin → Marketing |
 | Media library: local disk, Amazon S3 or Cloudflare R2 | Admin → Media; Website settings → Media storage (SigV4 signing, no SDK) |
 | Email (SMTP) with editable templates | Settings → Email; built-in SMTP client |
 | Staff, roles and permissions; mandatory MFA | Admin → Staff / Roles |

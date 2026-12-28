@@ -26,9 +26,6 @@ $vendors = [
                         <td><label class="switch"><input type="checkbox" name="<?= $k ?>_enabled" value="1"<?= $t[$k . '_enabled'] ? ' checked' : '' ?>><span class="sr-only">Enable <?= e($label) ?></span></label></td></tr>
                 <?php endforeach; ?>
             </tbody></table></div>
-            <hr><h3>Cookie consent</h3>
-            <?= Form::toggle('consent_required', 'Ask for consent before loading any tag', $t['consent_required'], ['help' => 'Tags stay inert until the visitor clicks Accept. Recommended for GDPR / DPDP compliance.']) ?>
-            <?= Form::textarea('consent_message', 'Banner message', $t['consent_message'], ['rows' => 2]) ?>
         </div><div class="card-foot form-actions"><button class="btn btn-primary" type="submit">Save</button></div></form>
     </div>
     <div class="tab-panel" id="scripts" hidden>
@@ -36,8 +33,8 @@ $vendors = [
         <div class="builder">
             <div class="card">
                 <?php if (!$scripts): ?><div class="empty"><p>No custom scripts.</p></div><?php else: ?>
-                <div class="table-wrap"><table class="table"><thead><tr><th>Name</th><th>Placement</th><th>Consent</th><th>Status</th><th></th></tr></thead><tbody>
-                    <?php foreach ($scripts as $s): ?><tr><td><?= e($s['name']) ?></td><td class="small"><?= e(strtolower(str_replace('_', ' ', $s['placement']))) ?> · <?= e(strtolower($s['environment'])) ?></td><td><?= $s['requires_consent'] ? 'Required' : 'No' ?></td><td><?= $s['is_active'] ? Form::badge('ACTIVE', 'Live') : Form::badge('INACTIVE', 'Off') ?></td>
+                <div class="table-wrap"><table class="table"><thead><tr><th>Name</th><th>Placement</th><th>Status</th><th></th></tr></thead><tbody>
+                    <?php foreach ($scripts as $s): ?><tr><td><?= e($s['name']) ?></td><td class="small"><?= e(strtolower(str_replace('_', ' ', $s['placement']))) ?> · <?= e(strtolower($s['environment'])) ?></td><td><?= $s['is_active'] ? Form::badge('ACTIVE', 'Live') : Form::badge('INACTIVE', 'Off') ?></td>
                         <td class="actions"><?php if ($canScripts): ?><a class="btn btn-ghost btn-sm" href="?script=<?= (int) $s['id'] ?>#scripts">Edit</a><?= Form::action('/admin/marketing/scripts/' . $s['id'] . '/delete', 'Delete', 'btn btn-danger-ghost btn-sm', 'Delete this script?') ?><?php endif; ?></td></tr><?php endforeach; ?>
                 </tbody></table></div><?php endif; ?>
             </div>
@@ -48,7 +45,6 @@ $vendors = [
                 <?= Form::select('placement', 'Placement', ['HEAD' => 'In <head>', 'BODY_START' => 'Start of <body>', 'BODY_END' => 'End of <body>'], $e['placement'] ?? 'HEAD') ?>
                 <?= Form::select('environment', 'Environment', ['ALL' => 'Everywhere', 'PRODUCTION' => 'Production only', 'DEVELOPMENT' => 'Development only'], $e['environment'] ?? 'PRODUCTION') ?>
                 <?= Form::textarea('code', 'Code', $e['code'] ?? '', ['rows' => 8, 'code' => true, 'required' => true]) ?>
-                <?= Form::toggle('requires_consent', 'Wait for cookie consent', $e['requires_consent'] ?? 1) ?>
                 <?= Form::toggle('is_active', 'Active', $e['is_active'] ?? 0) ?>
             </div><div class="card-foot form-actions"><button class="btn btn-primary" type="submit">Save script</button></div></form>
             <?php endif; ?>

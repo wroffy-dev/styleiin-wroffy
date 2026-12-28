@@ -559,6 +559,8 @@ final class SiteImport
                 'twitter_description' => Sanitizer::text((string) ($p['twitter_description'] ?? ''), 500) ?: null,
                 'twitter_image_id' => $this->mediaId((string) ($p['twitter_image'] ?? ''), (string) ($p['twitter_image_alt'] ?? '')),
                 'schema_type' => isset(Seo::PAGE_TYPES[$schemaType]) ? $schemaType : null,
+                // Up to three, comma-separated; the SEO checks look for them on the page.
+                'primary_keywords' => Sanitizer::line((string) ($p['primary_keywords'] ?? ''), 500) ?: null,
             ];
             if ($existing && $replace) {
                 // The package's version goes live (the old one stays in the page's builder history).

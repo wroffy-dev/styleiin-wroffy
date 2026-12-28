@@ -115,8 +115,6 @@ final class Settings
             'hotjar_id' => ['s', ''], 'hotjar_enabled' => ['b', false],
             'linkedin_partner_id' => ['s', ''], 'linkedin_enabled' => ['b', false],
             'tiktok_pixel_id' => ['s', ''], 'tiktok_enabled' => ['b', false],
-            'consent_required' => ['b', true],
-            'consent_message' => ['t', 'We use cookies to measure how the site is used and to improve our marketing. You can accept or decline analytics cookies.'],
         ],
         'email' => [
             'is_enabled' => ['b', false],

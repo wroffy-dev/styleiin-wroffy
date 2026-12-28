@@ -23,7 +23,7 @@ final class Countries
 
     /** Prefixes that can never be a market because a system route owns them. */
     public const RESERVED = ['admin', 'api', 'auth', 'media', 'uploads', 'assets', 'preview', 'forms', 'cron',
-        'sitemap.xml', 'sitemaps', 'robots.txt', 'health', 'ready', 'favicon.ico', 'search', 'consent'];
+        'sitemap.xml', 'sitemaps', 'robots.txt', 'health', 'ready', 'favicon.ico', 'search'];
 
     public static function reset(): void
     {

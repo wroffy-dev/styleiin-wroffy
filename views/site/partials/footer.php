@@ -57,7 +57,6 @@ if ($fs['text_color']) $style .= '--footer-text:' . $fs['text_color'] . ';';
         <span><?= e($copyright) ?></span>
         <ul class="legal-links">
             <?php foreach (array_merge($footerSecondaryNav, $legalNav) as $item): ?><li><a href="<?= e($item['href']) ?>"><?= e($item['label']) ?></a></li><?php endforeach; ?>
-            <?php if (($tracking['consent_required'] ?? false)): ?><li><button type="button" class="link-like" data-consent-open>Cookie settings</button></li><?php endif; ?>
         </ul>
     </div>
 </footer>

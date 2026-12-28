@@ -9,7 +9,7 @@ use App\Core\View;
 
 /**
  * Everything the public layout needs, resolved once per request: the market,
- * the brand, menus, footer, tracking and consent state.
+ * the brand, menus, footer and tracking.
  */
 final class SiteContext
 {
@@ -44,7 +44,6 @@ final class SiteContext
         $mobile = Navigation::tree($cid, 'MOBILE');
         View::share('mobileNav', $mobile ?: null);
         View::share('tracking', Settings::group('tracking'));
-        View::share('consent', $request->cookie('consent'));
         View::share('requestPath', $request->path);
         View::share('requestQuery', $request->query);
         return $rest;

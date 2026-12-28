@@ -24,7 +24,7 @@ test('the release ZIP holds the application and nothing private', function (): v
         $archive->close();
 
         foreach (['public/index.php', 'public/.htaccess', 'public/.user.ini', '.htaccess', 'storage/.htaccess', 'bin/console',
-            'app/bootstrap.php', 'database/migrations/0011_page_seo.sql', 'storage/uploads/.gitkeep', 'storage/sessions/.gitkeep'] as $must) {
+            'app/bootstrap.php', 'database/migrations/0012_remove_cookie_consent.sql', 'storage/uploads/.gitkeep', 'storage/sessions/.gitkeep'] as $must) {
             assert_true(in_array($must, $names, true), "$must is in the release");
         }
         foreach ($names as $n) {

@@ -9,14 +9,14 @@ $graph ??= [];
 $showHeader = !isset($page) || (int) ($page['show_header'] ?? 1) === 1;
 $showFooter = !isset($page) || (int) ($page['show_footer'] ?? 1) === 1;
 $lang = substr((string) ($country['locale'] ?? 'en'), 0, 2);
-// Inside the builder's canvas: no tracking, popups or consent banner.
+// Inside the builder's canvas: no tracking or popups.
 $canvas = !empty($builderCanvas);
 ?><!doctype html>
 <html lang="<?= e($country['locale'] ?? 'en') ?>" data-site-theme="<?= e(App\Services\Themes::current()) ?>"<?= !$canvas && App\Services\Settings::get('website', 'smooth_scroll') ? ' data-smooth-scroll' : '' ?>>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <?= $canvas ? '' : Tracking::headTop($tracking, $consent) ?>
+    <?= $canvas ? '' : Tracking::headTop($tracking) ?>
     <title><?= e($seo['title']) ?></title>
     <meta name="description" content="<?= e($seo['description']) ?>">
     <meta name="robots" content="<?= e($seo['robots']) ?>">
@@ -49,10 +49,10 @@ $canvas = !empty($builderCanvas);
     <style nonce="<?= e(nonce()) ?>"><?= BrandStyle::css($site) ?></style>
     <?php foreach (Seo::siteGraph() as $item): ?><?= Seo::jsonLd($item) ?><?php endforeach; ?>
     <?php foreach ($graph as $item): ?><?= Seo::jsonLd($item) ?><?php endforeach; ?>
-    <?php if ($canvas): ?><link rel="stylesheet" href="<?= e(asset('css/builder-canvas.css')) ?>"><?php else: ?><?= Tracking::head($tracking, $consent) ?><?php endif; ?>
+    <?php if ($canvas): ?><link rel="stylesheet" href="<?= e(asset('css/builder-canvas.css')) ?>"><?php else: ?><?= Tracking::head($tracking) ?><?php endif; ?>
 </head>
 <body class="site">
-<?= $canvas ? '' : Tracking::bodyStart($tracking, $consent) ?>
+<?= $canvas ? '' : Tracking::bodyStart($tracking) ?>
 <a class="skip-link" href="#content">Skip to content</a>
 <?php if ($showHeader): ?><?= App\Builder\Chrome::header($page ?? null) ?? View::partial('site/partials/header') ?><?php endif; ?>
 <main id="content">
@@ -61,7 +61,6 @@ $canvas = !empty($builderCanvas);
 <?php if ($showFooter): ?><?= App\Builder\Chrome::footer($page ?? null) ?? View::partial('site/partials/footer') ?><?php endif; ?>
 <?php if (!$canvas): ?>
 <?= View::partial('site/partials/popups') ?>
-<?= View::partial('site/partials/consent') ?>
 <?php endif; ?>
 <dialog class="form-dialog" id="cta-dialog" aria-label="Enquiry form">
     <button class="dialog-close" type="button" data-close-dialog aria-label="Close">&times;</button>
@@ -73,7 +72,7 @@ $canvas = !empty($builderCanvas);
 <?php foreach (App\Services\Themes::scripts() as $themeScript): ?><script nonce="<?= e(nonce()) ?>" src="<?= e(asset($themeScript)) ?>" defer></script>
 <?php endforeach; ?>
 <script nonce="<?= e(nonce()) ?>" src="<?= e(asset('js/site.js')) ?>" defer></script>
-<?= Tracking::bodyEnd($tracking, $consent) ?>
+<?= Tracking::bodyEnd($tracking) ?>
 <?php endif; ?>
 </body>
 </html>

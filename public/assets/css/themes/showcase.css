@@ -218,9 +218,8 @@ a.icon-card:hover { transform: none; box-shadow: none; }
 .footer-bottom { border-top-color: rgb(255 255 255 / .12); }
 .socials a { border-radius: 999px; }
 
-/* --- dialogs and consent ------------------------------------------------------------- */
+/* --- dialogs ------------------------------------------------------------------------- */
 dialog { border-radius: var(--panel-radius); }
-.consent-banner { border-radius: var(--card-radius); border: 0; box-shadow: var(--shadow-lg); }
 
 /* --- small screens ------------------------------------------------------------------- */
 @media (max-width: 900px) {
