@@ -89,7 +89,12 @@ test('capabilities filter by lifecycle; milestones validate the year; delete goe
         'process_steps' => "Blanking | Sheets are cut\nHeating\n | no title is skipped"]));
     $cap = DB::first('SELECT * FROM capabilities WHERE name = ?', [$name]);
     assert_true($cap !== null, 'capabilities need no verification');
-    assert_same([['title' => 'Blanking', 'text' => 'Sheets are cut'], ['title' => 'Heating', 'text' => '']], json_decode((string) $cap['process_steps'], true));
+    // A MySQL JSON column hands keys back in its own order: compare each step by key.
+    $steps = array_map(static function (array $step): array {
+        ksort($step);
+        return $step;
+    }, (array) json_decode((string) $cap['process_steps'], true));
+    assert_same([['text' => 'Sheets are cut', 'title' => 'Blanking'], ['text' => '', 'title' => 'Heating']], $steps);
     assert_same(1, count(Manufacturing::published('capabilities', [(int) $cap['id']], ['lifecycle' => 'FUTURE'])));
     assert_same(0, count(Manufacturing::published('capabilities', [(int) $cap['id']], ['lifecycle' => 'CURRENT'])));
 

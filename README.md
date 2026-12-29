@@ -195,6 +195,17 @@ Nothing needs the terminal. These commands are there if you have SSH access, and
 | `cron` | Run the scheduled jobs once |
 | `status` | Installation and database check |
 
+## Wroffy portal
+
+Every site of the installation (the primary one and each added site) registers itself with the Wroffy portal at **sites.wroffy.online** and shows up there under **Sites**. It needs no key: it lands under the client "Unassigned installs" (license `OPEN-STYLEIIN`). From then on it sends a heartbeat every few hours. The heartbeat carries the PHP and server details, storage (files, uploads, database) and traffic (page views, bandwidth).
+
+- It runs after the visitor already has the page, and once per cron run. It never slows or breaks the site, even when the portal is down.
+- It only reports. It installs no updates or plugins and changes no files. The code still comes from Git or the release ZIP.
+- The private state (install id, token, counters) is kept in `storage/wroffy/<site key>/`. That folder is git-ignored and left out of the release ZIP.
+- To point the site at a test portal, set `'wroffy_portal_url'` in `storage/installed.php`. To register under a license, set `'wroffy_license_key'` there.
+
+The connector is the same library that wroffy-sites uses (`app/Vendor/wroffy-connector`, reporting parts only).
+
 ## Tests
 
 ```bash

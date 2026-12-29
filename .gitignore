@@ -17,3 +17,5 @@
 /storage/sites/*/uploads/
 /storage/sites/*/backups/
 /storage/sites/*/installed.php
+# Wroffy portal link: install id, token and traffic counters, per site.
+/storage/wroffy/
