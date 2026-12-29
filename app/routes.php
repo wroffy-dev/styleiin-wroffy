@@ -255,6 +255,7 @@ return static function (Router $r): void {
     $r->post('/admin/sites', [Admin\SiteController::class, 'store']);
     $r->get('/admin/sites/{key}', [Admin\SiteController::class, 'edit']);
     $r->post('/admin/sites/{key}', [Admin\SiteController::class, 'update']);
+    $r->post('/admin/sites/{key}/content', [Admin\SiteController::class, 'content']);
     $r->post('/admin/sites/{key}/delete', [Admin\SiteController::class, 'destroy']);
 
     // Staff & security

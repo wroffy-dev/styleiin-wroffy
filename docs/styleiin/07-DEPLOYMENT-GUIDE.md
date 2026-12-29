@@ -42,7 +42,7 @@ work on `styleiingroup.com` only.
 | Site name | Styleiin Group | Styleiin India | SHYPL |
 | Theme | Corporate group — editorial | Industrial — precision manufacturing | Technology — engineering innovation |
 | Database (example names) | `<prefix>_sgroup` | `<prefix>_sindia` | `<prefix>_shypl` |
-| Package to import | `styleiingroup.com.zip` | `styleiin.com.zip` | `shypl.in.zip` |
+| Website content to choose | `styleiingroup.com` | `styleiin.com` | `shypl.in` |
 | Canonical address | `https://styleiingroup.com` | `https://styleiin.com` | `https://shypl.in` |
 
 The canonical address decides **www or no www**. The other form is accepted and
@@ -50,22 +50,19 @@ redirected to it automatically. The bare form is shown above; use
 `https://www.…` instead if the client prefers it. Decide before installing,
 because it ends up in the sitemaps.
 
-## 3. Build the upload files (on your computer)
+## 3. Build the upload file (on your computer)
 
 In the project folder:
 
 ```
 php deploy/release.php deploy/dist/styleiin-release.zip
-php deploy/site-packages/build.php styleiingroup.com deploy/site-packages/dist/styleiingroup.com.zip
-php deploy/site-packages/build.php styleiin.com deploy/site-packages/dist/styleiin.com.zip
-php deploy/site-packages/build.php shypl.in deploy/site-packages/dist/shypl.in.zip
 ```
 
-- **`styleiin-release.zip`** (about 600 KB) is the application.
+- **`styleiin-release.zip`** (about 22 MB) is the application together with the content of all three websites.
   - It has no tests, no internal docs, and no installation file, uploads, backups or logs.
   - It refuses to build if any of those slip in.
   - The command prints its SHA-256 hash. Note it if you want to check the upload.
-- **The three package ZIPs** are the site contents. They are uploaded later in the admin, not over FTP.
+- There is nothing else to upload or import. On a server with git, a clone of the repository works the same way.
 
 ## 4. Create the three databases
 
@@ -163,6 +160,7 @@ must be green.
 | Your admin account | The client's main administrator: name, a mailbox they read, and a strong password (10+ characters, upper and lower case, a number) |
 | Admin sign-in address | Something not guessable, e.g. `/styleiin-team`. `/admin` itself stays hidden (404) |
 | Timezone | `Asia/Kolkata` |
+| Website content | **styleiingroup.com** |
 | Kind of website | **Corporate website — no demo content** |
 | Theme | **Corporate group — editorial** |
 
@@ -170,7 +168,7 @@ After clicking **Install**:
 
 1. **Copy the encryption key** shown once into the client's password manager. It is needed to move the site to another server.
 2. Go to the sign-in address and sign in with email and password. The authenticator step is **off by default**; turn it on under **Admin → Website settings → System → Sign-in security** (it applies to all three sites). Then scan the QR code, enter the code, and **save the recovery codes**.
-3. Until the package is imported, the homepage shows "Page not found". That is expected: a corporate install adds no pages of its own.
+3. The Group website is live already. With "Start empty" the homepage would show "Page not found" until content is loaded in Admin → Sites.
 
 ## 8. Add the two other sites
 
@@ -182,43 +180,39 @@ After clicking **Install**:
 | Site name | `Styleiin India` | `SHYPL` |
 | Address | `https://styleiin.com` | `https://shypl.in` |
 | Other domains | Leave empty. The www form is added automatically | Leave empty |
-| Theme | Industrial — precision manufacturing | Technology — engineering innovation |
+| Website content | **styleiin.com** | **shypl.in** |
+| Theme | Leave as it is: it comes from the content | Leave as it is |
 | Database | `<prefix>_sindia` and the user from step 4 | `<prefix>_shypl` and the user from step 4 |
 
-Each site gets its tables, permissions and the staff accounts automatically.
+Each site gets its tables, permissions, the staff accounts and its content automatically. Adding one can take a minute.
 On the India and SHYPL domains, `/admin` and the sign-in address show "not
 found". That is intended.
 
-## 9. Import each package
+## 9. Check the content and publish the facts
 
-For each site:
-
-1. Pick it in the **site switcher** at the top of the admin.
-2. Go to **Admin → Site import**.
-3. Choose its package ZIP and tick **Replace everything: the package becomes the live site**.
-4. Click **Import**.
+**Admin → Sites → Website content in this version** shows "Up to date" for all three sites. If a load was cut off, press **Load content** there; it is safe to repeat.
 
 | Site | Expected result |
 |---|---|
-| Styleiin Group | 8 pages published; "Group enquiry" form; header and footer menus; 13 manufacturing records as drafts |
-| Styleiin India | 10 pages; "Enquiry" form; 22 records as drafts |
-| SHYPL | 9 pages; "Enquiry" form; 14 records as drafts |
+| Styleiin Group | 8 pages published; "Group enquiry" form; header and footer menus; 16 manufacturing records as drafts |
+| Styleiin India | 11 pages; "Enquiry" form; 25 records as drafts |
+| SHYPL | 9 pages; "Enquiry" form; 12 records as drafts |
 
-Replace mode also sets:
+Loading also sets:
 
 - the site name;
 - the exact legal name (India and SHYPL; none for the Group);
 - the default share image and description;
 - smooth scrolling.
 
-**Facilities, partners and milestones stay hidden** until someone with the
+**Facilities, partners, milestones and certificates stay hidden** until someone with the
 *verify* permission checks each record against company records:
 
 1. Open **Admin → Manufacturing → (type) → record**.
 2. Tick **Verified** and set the status to **Published**.
 3. Do this only for what the client has confirmed.
 
-No certifications are imported. Add them only from real certificates.
+Publish a certificate only after checking it against the original: holder, standard and validity.
 
 ## 10. Cron (one job for all three sites)
 
@@ -307,10 +301,10 @@ The full functional checklist is `06-CLEAN-INSTALL-CHECKLIST.md` (sections E–G
 3. **Admin → Website settings → System → Apply updates.** This migrates every site's database.
    - Once, after the update that added smaller photo copies (December 2026): with SSH, run `php bin/console media:variants`. It makes WebP copies of the photos uploaded before (all sites; nothing is changed or deleted). Without SSH, add it once as a cron command like step 10, with `media:variants` in place of `cron`. Skipping it is safe: those photos are then served at full size, as before. Photos uploaded or imported after the update get their copies at once.
    - The same step adds new permissions. After the December 2026 admin fixes there is a separate **Add custom scripts** permission (Tracking & tags → Custom scripts). Only Super Admin holds it by default, and Admin does not. Grant it under Staff → Roles only to someone you would also trust as Super Admin.
-4. To change a site's pages from a new package version, import it again with **Replace everything**.
+4. If the update brought new website content, **Admin → Sites** says "New content available". Press **Load content** for that site. No ZIP is needed, and a database backup is taken first.
    - Pages with the same address are replaced, and their old versions stay in the builder history.
    - **Manufacturing records with the same name are replaced too and go back to unverified drafts.** They disappear from the public pages until verified and published again.
-   - For small changes, edit the page in the builder instead of re-importing.
+   - For small changes, edit the page in the builder instead of loading the content again.
 
 ## 15. Troubleshooting
 
@@ -323,6 +317,7 @@ The full functional checklist is `06-CLEAN-INSTALL-CHECKLIST.md` (sections E–G
 | Redirect loop | Cloudflare "Flexible" SSL, or two HTTPS redirects → Cloudflare "Full (strict)"; keep one panel redirect |
 | "The form expired" on every admin save | Cookies blocked by a proxy cache → exclude the sign-in address, `/admin*` and `/auth/*` from any cache |
 | A large builder save or import is rejected with 403 | ModSecurity / Imunify rule → ask the host to whitelist that request for the domain (give them the time and URL) |
+| "Load content" ends in a timeout | The host stops long requests → wait a minute, reload Admin → Sites and press it again. With SSH: `php bin/console content:load --site=<key>` |
 | Upload fails for a package or backup ZIP | PHP upload limit → step 6A-7 / 6B-6 |
 | "Email is not set up yet" in the admin | SMTP not entered on that site → step 11 |
 | Lost authenticator phone | Another Super Admin uses **Admin → Staff → Reset MFA**. With SSH: `php bin/console user:reset-mfa` |
@@ -337,7 +332,7 @@ The full functional checklist is `06-CLEAN-INSTALL-CHECKLIST.md` (sections E–G
 | Canonical address (www or bare) | | | |
 | SSL issued (date) | | | |
 | DNS switched (date) | | | |
-| Package imported (version / date) | | | |
+| Content loaded (date) | | | |
 | Records verified by (name / date) | | | |
 | SMTP tested (date) | | | |
 | Search Console verified | | | |

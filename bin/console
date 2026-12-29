@@ -16,6 +16,10 @@ declare(strict_types=1);
  *   php bin/console media:variants      make smaller WebP copies of earlier photo uploads
  *   php bin/console status              environment and database check
  *   php bin/console sites               the websites this installation serves
+ *   php bin/console content             the website content that came with the code, per site
+ *   php bin/console content:load --site=<key> [package]
+ *                                       put it live on one site (replaces its pages; backup first)
+ *   php bin/console content:load --all  the same for every site whose content is known
  *
  * With several sites, "migrate" and "cron" cover every site; add
  * --site=<key> to run any command against one site's database only.
@@ -32,6 +36,7 @@ use App\Core\Migrator;
 use App\Core\Permissions;
 use App\Core\Sites;
 use App\Services\Cron;
+use App\Services\SitePackages;
 use Database\Seeder;
 
 // --site=<key> runs a command against one site's database (see "sites").
@@ -105,6 +110,35 @@ switch ($command) {
             $out(str_pad($key, 12) . str_pad(Sites::label($s), 34) . $s['url'] . ($s['primary'] ? '  (primary)' : ''));
         }
         break;
+
+    case 'content':
+        foreach (Sites::all() as $key => $s) {
+            $c = SitePackages::state($s);
+            $out(str_pad($key, 12) . str_pad($c['package'] ?: '-', 22) . ['none' => 'not loaded yet', 'current' => 'up to date', 'update' => 'new content available'][$c['status']]);
+        }
+        break;
+
+    case 'content:load':
+        // "--all" never guesses: only sites whose content was loaded before or whose domain names it.
+        $all = in_array('--all', $args, true);
+        if (Sites::multi() && $site === null && !$all) {
+            $out('Say which site: --site=<key>, or --all. Run: php bin/console sites');
+            exit(1);
+        }
+        $wanted = array_values(array_filter($args, static fn (string $a) => $a[0] !== '-'))[0] ?? '';
+        $failed = false;
+        foreach (Sites::each(static function (string $key) use ($wanted, $all): string {
+            $package = !$all && $wanted !== '' ? $wanted : SitePackages::state((array) Sites::get($key))['package'];
+            if ($package === '') {
+                return 'skipped, name the content: ' . implode(', ', SitePackages::names());
+            }
+            $admin = (int) DB::value("SELECT u.id FROM users u JOIN roles r ON r.id = u.role_id WHERE r.slug = 'super-admin' AND u.status = 'ACTIVE' AND u.deleted_at IS NULL ORDER BY u.id LIMIT 1");
+            return $package . ': ' . SitePackages::summary(Auth::actAs($admin, static fn () => SitePackages::load($package, $admin)));
+        }, $all ? null : [Sites::current()]) as $key => $result) {
+            $failed = $failed || $result instanceof Throwable;
+            $out($key . '  ' . ($result instanceof Throwable ? 'FAILED: ' . $result->getMessage() : $result));
+        }
+        exit($failed ? 1 : 0);
 
     case 'migrate:status':
         $pending = Migrator::pending();
@@ -221,5 +255,6 @@ switch ($command) {
         $out('Usage: php bin/console <command>');
         $out('  migrate   migrate:status   db:seed [--no-demo]');
         $out('  user:create   user:reset-mfa <email>   cron   media:variants   status   sites');
+        $out('  content   content:load --site=<key> [package] | --all');
         $out('  --site=<key>  run against one site only');
 }

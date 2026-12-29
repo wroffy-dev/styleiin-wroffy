@@ -7,6 +7,7 @@ namespace App\Services;
 use App\Core\Auth;
 use App\Core\Config;
 use App\Core\DB;
+use App\Core\ErrorHandler;
 use App\Core\Installation;
 use App\Core\Migrator;
 use App\Core\Permissions;
@@ -14,6 +15,7 @@ use App\Core\ValidationException;
 use Database\Seeder;
 use PDOException;
 use RuntimeException;
+use Throwable;
 
 /**
  * The browser installer: checks the server, connects to the database, builds
@@ -60,7 +62,7 @@ final class Installer
 
     /**
      * @param array<string, mixed> $in
-     * @return array{key:string, existing:bool, login_path:string, url:string}
+     * @return array{key:string, existing:bool, login_path:string, url:string, content:string}
      */
     public static function install(array $in): array
     {
@@ -123,14 +125,20 @@ final class Installer
         if (!in_array($tz, timezone_identifiers_list(), true)) {
             $errors['timezone'] = 'Choose a timezone.';
         }
+        // One of the websites that ship with the code; it is a company website, so never with demo content.
+        $content = $str('content', 80);
+        if ($content !== '' && !in_array($content, SitePackages::names(), true)) {
+            $errors['content'] = 'Choose one of the listed websites.';
+        }
         if ($errors) {
             throw new ValidationException($errors);
         }
         return [
+            'content' => $content,
             'url' => $url, 'db' => $db, 'login_path' => $login, 'timezone' => $tz,
             'demo' => !empty($in['demo']),
             // A form without these (older scripts) installs the original sample setup.
-            'profile' => isset(SiteProfile::PROFILES[(string) ($in['profile'] ?? '')]) ? (string) $in['profile'] : 'demo',
+            'profile' => $content !== '' ? 'corporate' : (isset(SiteProfile::PROFILES[(string) ($in['profile'] ?? '')]) ? (string) $in['profile'] : 'demo'),
             'theme' => Themes::valid((string) ($in['theme'] ?? '')) ? (string) $in['theme'] : 'default',
             'site_name' => $str('site_name', 120),
             'admin_name' => $str('admin_name', 120),
@@ -165,7 +173,7 @@ final class Installer
         return false;
     }
 
-    /** @param array<string, mixed> $v @return array{key:string, existing:bool, login_path:string, url:string} */
+    /** @param array<string, mixed> $v @return array{key:string, existing:bool, login_path:string, url:string, content:string} */
     private static function run(array $v): array
     {
         Config::set('database', $v['db'] + ['charset' => 'utf8mb4', 'collation' => 'utf8mb4_unicode_ci']);
@@ -240,7 +248,18 @@ final class Installer
             }
             throw new ValidationException([], $e->getMessage() . ' Set the storage folder permission to 775 and try again.');
         }
-        return ['key' => $key, 'existing' => $existing, 'login_path' => $v['login_path'], 'url' => $v['url']];
+        // The website itself. The installation is complete by now: if this fails, it can be loaded in Admin → Sites.
+        $content = '';
+        if (!$existing && $v['content'] !== '') {
+            try {
+                Auth::actAs($adminId, static fn () => SitePackages::load($v['content'], $adminId));
+                $content = 'loaded';
+            } catch (Throwable $e) {
+                ErrorHandler::report($e);
+                $content = 'failed';
+            }
+        }
+        return ['key' => $key, 'existing' => $existing, 'login_path' => $v['login_path'], 'url' => $v['url'], 'content' => $content];
     }
 
     public static function connectionError(PDOException $e): string

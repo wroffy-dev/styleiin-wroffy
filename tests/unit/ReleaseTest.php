@@ -24,11 +24,13 @@ test('the release ZIP holds the application and nothing private', function (): v
         $archive->close();
 
         foreach (['public/index.php', 'public/.htaccess', 'public/.user.ini', '.htaccess', 'storage/.htaccess', 'bin/console',
-            'app/bootstrap.php', 'database/migrations/0012_remove_cookie_consent.sql', 'storage/uploads/.gitkeep', 'storage/sessions/.gitkeep'] as $must) {
+            'app/bootstrap.php', 'database/migrations/0012_remove_cookie_consent.sql', 'storage/uploads/.gitkeep', 'storage/sessions/.gitkeep',
+            'deploy/site-packages/helpers.php', 'deploy/site-packages/styleiin.com/package.php', 'deploy/site-packages/styleiingroup.com/package.php',
+            'deploy/site-packages/shypl.in/package.php'] as $must) {
             assert_true(in_array($must, $names, true), "$must is in the release");
         }
         foreach ($names as $n) {
-            assert_true(!preg_match('#^(tests|docs|\.git|\.github|deploy/site-packages|deploy/dist|storage/sites)(/|$)#', $n), "$n is left out");
+            assert_true(!preg_match('#^(tests|docs|\.git|\.github|deploy/site-packages/dist|deploy/dist|storage/sites)(/|$)#', $n), "$n is left out");
             assert_true(!in_array($n, ['storage/installed.php', 'storage/install.lock', '.gitignore'], true), "$n is left out");
             assert_true(!str_ends_with($n, '.log') && !preg_match('#^storage/(uploads|logs|cache|backups|sessions)/(?!\.gitkeep$)#', $n), "$n is left out");
         }

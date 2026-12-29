@@ -34,6 +34,38 @@ final class Auth
         self::$state = null;
     }
 
+    /**
+     * Run $fn as an active staff account when nobody can be signed in: the installer
+     * (the first administrator has not set up MFA yet) and the command line. It creates
+     * no session and ends with $fn. Never pass an id that came from a request.
+     *
+     * @template T
+     * @param callable(): T $fn
+     * @return T
+     */
+    public static function actAs(int $userId, callable $fn): mixed
+    {
+        $user = DB::first(
+            "SELECT u.*, r.slug AS role_slug, r.name AS role_name, r.`rank` AS role_rank
+               FROM users u JOIN roles r ON r.id = u.role_id
+              WHERE u.id = ? AND u.status = 'ACTIVE' AND u.deleted_at IS NULL",
+            [$userId]
+        ) ?? throw new \RuntimeException('That staff account is not active.');
+        $user['permissions'] = DB::column(
+            'SELECT p.`key` FROM role_permissions rp JOIN permissions p ON p.id = rp.permission_id WHERE rp.role_id = ?',
+            [$user['role_id']]
+        );
+        $user['session_id'] = null;
+        unset($user['password_hash'], $user['two_factor_secret'], $user['two_factor_pending']);
+        $before = self::$state;
+        self::$state = ['status' => self::AUTHENTICATED, 'user' => $user];
+        try {
+            return $fn();
+        } finally {
+            self::$state = $before;
+        }
+    }
+
     /** @return array{status:string,user:?array<string,mixed>} */
     public static function state(): array
     {

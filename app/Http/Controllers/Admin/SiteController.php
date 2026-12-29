@@ -5,12 +5,16 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Admin;
 
 use App\Core\Audit;
+use App\Core\ErrorHandler;
 use App\Core\HttpException;
 use App\Core\Response;
 use App\Core\Session;
 use App\Core\Sites;
+use App\Core\ValidationException;
 use App\Http\AdminController;
 use App\Services\SiteManager;
+use App\Services\SitePackages;
+use Throwable;
 
 /**
  * Admin → Sites: the websites this installation serves, each on its own
@@ -22,7 +26,15 @@ final class SiteController extends AdminController
     public function index(): Response
     {
         $this->authorize('sites.manage');
-        return $this->screen('sites/index', ['title' => 'Sites', 'sites' => Sites::all(), 'multi' => Sites::multi()]);
+        $content = [];
+        foreach (SitePackages::names() ? Sites::all() : [] as $key => $site) {
+            try {
+                $content[$key] = SitePackages::state($site);
+            } catch (Throwable) {
+                $content[$key] = null; // its database cannot be reached
+            }
+        }
+        return $this->screen('sites/index', ['title' => 'Sites', 'sites' => Sites::all(), 'multi' => Sites::multi(), 'content' => $content]);
     }
 
     public function create(): Response
@@ -34,11 +46,44 @@ final class SiteController extends AdminController
     public function store(): Response
     {
         $this->authorize('sites.manage');
+        $package = $this->request->str('content');
+        if ($package !== '' && !in_array($package, SitePackages::names(), true)) {
+            throw ValidationException::with('content', 'Choose one of the listed websites.');
+        }
         $key = SiteManager::add($this->request->body, $this->me);
         $site = Sites::get($key);
         Audit::record('created', 'Site', $key, Sites::label((array) $site) . ' (' . ($site['url'] ?? '') . ')');
-        $this->flash('Site added and its database prepared. Point the domain at this hosting account, then switch to the site from the top bar to build its pages.');
+        if ($package === '') {
+            $this->flash('Site added and its database prepared. Point the domain at this hosting account, then switch to the site from the top bar to build its pages.');
+            return $this->redirect('/admin/sites');
+        }
+        try {
+            $this->flash('Site added. ' . $this->loadContent($key, $package) . ' Now point the domain at this hosting account.');
+        } catch (Throwable $e) {
+            ErrorHandler::report($e);
+            $this->flash('Site added, but its content could not be loaded. Try again with "Load content" below.', 'error');
+        }
         return $this->redirect('/admin/sites');
+    }
+
+    /** Put one of the websites that ship with the code live on a site, replacing the pages it holds. */
+    public function content(string $key): Response
+    {
+        $this->authorize('sites.manage');
+        $site = Sites::get($key) ?? throw HttpException::notFound();
+        $this->flash(Sites::label($site) . ': ' . $this->loadContent($key, $this->request->str('package')));
+        return $this->redirect('/admin/sites');
+    }
+
+    private function loadContent(string $key, string $package): string
+    {
+        $back = Sites::current();
+        Sites::activate($key);
+        try {
+            return SitePackages::summary(SitePackages::load($package, (int) $this->me['id']));
+        } finally {
+            Sites::activate($back);
+        }
     }
 
     public function edit(string $key): Response

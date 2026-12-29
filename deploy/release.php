@@ -10,8 +10,9 @@ declare(strict_types=1);
  * It holds the application only:
  *  - no installation file, uploads, logs, sessions, cache or backups (the
  *    empty storage folders and their protection files are kept);
- *  - no tests, internal docs, CI files, site-package sources or built packages
- *    (the packages are uploaded separately in Admin → Site import);
+ *  - the websites' content (deploy/site-packages), which is loaded during the
+ *    installation or in Admin → Sites; no built packages;
+ *  - no tests, internal docs or CI files;
  *  - no dotfiles except the .htaccess / .user.ini files the server needs.
  *
  * The files sit at the root of the ZIP, so extracting it in a folder gives that
@@ -28,7 +29,7 @@ $out = $argv[1] ?? $root . '/deploy/dist/styleiin-release-' . date('Ymd-His') . 
 
 /** Paths (relative, with /) that are left out, with everything under them. */
 const SKIP = [
-    '.git', '.github', '.gitignore', '.phpunit.cache', 'tests', 'docs', 'deploy/site-packages', 'deploy/dist',
+    '.git', '.github', '.gitignore', '.phpunit.cache', 'tests', 'docs', 'deploy/site-packages/dist', 'deploy/dist',
     'storage/installed.php', 'storage/install.lock', 'storage/sites',
 ];
 /** Storage folders that ship empty (only their .gitkeep). */

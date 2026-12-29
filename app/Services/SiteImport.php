@@ -79,15 +79,18 @@ final class SiteImport
     private const MENU_LOCATIONS = ['HEADER', 'FOOTER', 'FOOTER_SECONDARY', 'LEGAL', 'MOBILE'];
 
     private ZipArchive $zip;
+    /** @var array<string, string> package media path => address of the identical file already on this site */
+    private array $reuse = [];
     /** @var array<string, string> package media path => site URL */
     private array $media = [];
     /** @var array{pages: list<array>, templates: list<array>, forms: list<array>, menus: list<string>, redirects: int, media: int, warnings: list<string>} */
     private array $report = ['pages' => [], 'posts' => [], 'templates' => [], 'forms' => [], 'menus' => [], 'manufacturing' => [], 'settings' => [], 'redirects' => 0, 'media' => 0, 'images' => [], 'warnings' => []];
 
     /**
-     * @param array{country_id:int, existing:string, templates:bool, menus:bool, redirects:bool, replace?:bool} $options
+     * @param array{country_id:int, existing:string, templates:bool, menus:bool, redirects:bool, replace?:bool, reuse?:array<string,string>} $options
      *        existing: "draft" puts the import into an existing page's builder draft, "skip" leaves it alone;
-     *        replace: overwrite what exists and publish (existing, templates and menus are then ignored)
+     *        replace: overwrite what exists and publish (existing, templates and menus are then ignored);
+     *        reuse: images known to be on the site already, unchanged (package path => address)
      * @return array the report
      */
     public static function run(string $zipPath, array $options, int $userId): array
@@ -97,6 +100,7 @@ final class SiteImport
         }
         $options['replace'] = !empty($options['replace']);
         $self = new self();
+        $self->reuse = $options['reuse'] ?? [];
         return $self->import($zipPath, $options, $userId);
     }
 
@@ -217,6 +221,10 @@ final class SiteImport
             }
             $key = Storage::keepKey($path);
             $same = $key !== null ? $this->sameFile($key, $data) : null;
+            if ($same === null && isset($this->reuse[$path])) {
+                $known = (string) DB::value('SELECT storage_key FROM media WHERE url = ? AND deleted_at IS NULL LIMIT 1', [$this->reuse[$path]]);
+                $same = $known !== '' ? $this->sameFile($known, $data) : null;
+            }
             if ($same !== null) {
                 // Imported before: keep using it.
                 $this->media[$path] = $same;

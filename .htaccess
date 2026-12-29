@@ -10,7 +10,7 @@ Options -Indexes
 <IfModule mod_rewrite.c>
     RewriteEngine On
     RewriteRule (^|/)\. - [F,L]
-    RewriteRule ^(app|bin|config|database|storage|tests|views|docs|vendor)(/|$) - [F,L]
+    RewriteRule ^(app|bin|config|database|deploy|storage|tests|views|docs|vendor)(/|$) - [F,L]
     RewriteRule ^(composer\.(json|lock)|phpunit\.xml|README\.md)$ - [F,L]
     RewriteRule ^(.*)$ public/$1 [L]
 </IfModule>

@@ -25,7 +25,8 @@ There are no configuration files to edit and no terminal commands to run. The si
 3. **Open the website.** It goes straight to **`/install`**:
    - checks the server (PHP version, extensions, writable folders);
    - asks for the website address, the database details and your admin account;
-   - lets you choose the secret admin sign-in address and the timezone, and whether to add demo content.
+   - lets you choose the secret admin sign-in address and the timezone;
+   - lets you choose the **website content** that came with the code. Its pages, photos, forms and menus are then live right after the installation, with nothing to import.
 4. **Click Install.** The installer creates the tables and your admin account. It also generates the encryption key and the cron token itself. **Copy the encryption key it shows** into a password manager.
 5. **Sign in** at your sign-in address, with your email and password. To also ask for an authenticator code, turn it on under Admin → Website settings → **System** → Sign-in security, then scan the QR code and save the recovery codes.
 6. **Set up the cron job.** Admin → Website settings → **System** shows the exact command and URL to copy.
@@ -34,9 +35,21 @@ Once installed, `/install` no longer exists.
 
 The installer saves the database login and the key in `storage/installed.php`. Nobody edits that file: it is git-ignored, has 0600 permissions, and is never served over the web.
 
+### Website content that ships with the code
+
+`deploy/site-packages/<domain>/` holds complete websites as source files. They load without building or uploading a ZIP:
+
+- **New installation:** choose it in the installer. **New site:** choose it in Admin → Sites → Add a site.
+- **A site already running:** Admin → Sites → *Website content in this version* → **Load content**. The table also says when an update of the code brought new content.
+- **Command line:** `php bin/console content` shows the state, `php bin/console content:load --site=<key> [package]` loads one site and `--all` loads every site whose content is known.
+
+Loading replaces the pages, menus, forms and brand settings the package holds, after a database backup. It never happens by itself on a running site, because it would overwrite changes made in the admin. Manufacturing records arrive as unverified drafts.
+
+The repository never holds a database, accounts, enquiries or passwords.
+
 ### Upload ZIP
 
-`php deploy/release.php` builds the ZIP to upload: the application only, without tests, internal docs, an installation file, uploads or backups. It refuses to build if any of those slip in. Extract it on the server, or over an existing installation to update it (then use **Apply updates**).
+`php deploy/release.php` builds the ZIP to upload: the application and the website content, without tests, internal docs, an installation file, uploads or backups. It refuses to build if any of those slip in. Extract it on the server, or over an existing installation to update it (then use **Apply updates**).
 
 For the Styleiin sites (three domains, one admin), follow `docs/styleiin/07-DEPLOYMENT-GUIDE.md`.
 

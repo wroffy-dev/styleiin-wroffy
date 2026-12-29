@@ -32,16 +32,16 @@ Mark each line ✅ / ❌ and note what you saw. Phase 10's results are in
 | B4 | Open each new domain | A blank corporate site in its own theme; no demo content |
 | B5 | `/admin` and the login path on the India and SHYPL domains | 404 (admin answers only on the primary domain) |
 
-## C. Import each package (Admin → Site import, site selected in the switcher)
+## C. Website content (chosen in the installer and in Add a site; nothing to import)
 
 | # | Check | Expected |
 |---|---|---|
-| C1 | Build the packages: `php deploy/site-packages/build.php <domain>` | Three zips in `deploy/site-packages/dist/` |
-| C2 | Import `styleiingroup.com.zip` into Group with **Replace the site** | 8 pages published, form, menus, header and footer; no warnings |
-| C3 | Import `styleiin.com.zip` into India with **Replace the site** | 10 pages; manufacturing records arrive as unverified drafts |
-| C4 | Import `shypl.in.zip` into SHYPL with **Replace the site** | 9 pages; as C3 |
-| C5 | Settings after import | Site names "Styleiin Group", "Styleiin India", "SHYPL"; India and SHYPL legal names exact, Group none; smooth scrolling on; each site's default share image set |
-| C6 | Import a package again | Same pages replaced, not duplicated; images reused, not stored twice |
+| C1 | Admin → Sites → Website content in this version | "Up to date" for all three sites |
+| C2 | Group (`styleiingroup.com`) | 8 pages published, form, menus, header and footer; no warnings |
+| C3 | India (`styleiin.com`) | 11 pages; manufacturing records arrive as unverified drafts |
+| C4 | SHYPL (`shypl.in`) | 9 pages; as C3 |
+| C5 | Settings after loading | Site names "Styleiin Group", "Styleiin India", "SHYPL"; India and SHYPL legal names exact, Group none; smooth scrolling on; each site's default share image set |
+| C6 | Press **Load content** again | Same pages replaced, not duplicated; images reused, not stored twice |
 
 ## D. Verify and publish the facts (Admin → Manufacturing)
 

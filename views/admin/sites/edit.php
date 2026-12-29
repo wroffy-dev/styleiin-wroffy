@@ -21,6 +21,9 @@ $db = $s['database'] ?? [];
         <?php endif; ?>
     </div>
     <?php if (!$s): ?>
+        <?php if (App\Services\SitePackages::names()): ?>
+            <?= Form::select('content', 'Website content', App\Services\SitePackages::options('Start empty'), '', ['help' => 'The websites that come with this code. Choose one and its pages, photos, forms, menus and theme are live as soon as the site is added. This can take a minute.']) ?>
+        <?php endif; ?>
         <?= Form::select('theme', 'Theme', App\Services\Themes::options(), 'default', ['help' => 'The new site starts as a corporate website: one market, no sample content, no invented contact details, sales CRM and city pages off. Theme, modules and brand can all be changed later in its Website settings.']) ?>
     <?php endif; ?>
     <?= Form::textarea('hosts', 'Other domains (optional)', implode("\n", $s['hosts'] ?? []), ['rows' => 3, 'help' => 'One host name per line, such as staging.example.com. Requests for these names are served this site.']) ?>

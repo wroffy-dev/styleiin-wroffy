@@ -9,6 +9,7 @@ use App\Core\Response;
 use App\Core\View;
 use App\Http\Controller;
 use App\Services\Installer;
+use App\Services\SitePackages;
 
 /**
  * /install — only reachable until the site is installed; the Kernel sends
@@ -29,6 +30,7 @@ final class InstallController extends Controller
                 'db_port' => '3306',
                 'login_path' => Installation::DEFAULT_LOGIN_PATH,
                 'timezone' => 'Asia/Kolkata',
+                'content' => SitePackages::forHosts([$this->request->host()]),
             ],
             'timezones' => timezone_identifiers_list(),
         ]);

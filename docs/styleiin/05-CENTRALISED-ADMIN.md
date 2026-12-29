@@ -900,3 +900,13 @@ Backups are in the session scratchpad: `redesign-backup/real-images/` (packages,
   - Phone header at 390 px.
   - Group home and manufacturing presence at 1024 and 1400 px.
   - SHYPL about and facility pages.
+
+## Website content without importing (29 December 2026)
+
+The three websites now load straight from `deploy/site-packages/`, so nothing has to be built, downloaded or uploaded: in the installer, in Admin → Sites → Add a site, and with **Load content** in Admin → Sites. Code: `App\Services\SitePackages` (build and load), `Auth::actAs` (installer and command line only), `bin/console content` and `content:load`. The release ZIP carries the content. Site import stays for packages from elsewhere.
+
+- Checked on a clean copy made from the release ZIP: three sites installed through the forms, 28 pages and 226 images all answered 200.
+- Loading again keeps the photos already stored; before, every import stored a second copy.
+- Records still arrive as unverified drafts, and a running site is never changed until an administrator asks for it.
+- Group site: "What each partner brings" (Technology partnerships) is now four boxes, 2 × 2.
+- Tests: `tests/integration/SiteContentTest.php`.

@@ -52,6 +52,9 @@ $errors = errors();
     <?= Form::input('login_path', 'Admin sign-in address', ltrim($defaults['login_path'], '/'), ['prefix' => '/', 'help' => 'Keep it secret: /admin is hidden and shows "not found".']) ?>
     <?= Form::select('timezone', 'Timezone', array_combine($timezones, $timezones), $defaults['timezone']) ?>
     <?php if (!isset($errors['existing_key'])): ?>
+        <?php if (App\Services\SitePackages::names()): ?>
+            <?= Form::select('content', 'Website content', App\Services\SitePackages::options('Start empty'), $defaults['content'], ['help' => 'The websites that come with this code. Choose one and its pages, photos, forms and menus are live right after the installation; the kind of website and theme below then come from it. This can take a minute.']) ?>
+        <?php endif; ?>
         <div class="grid grid-2">
             <?= Form::select('profile', 'Kind of website', App\Services\SiteProfile::PROFILES, 'corporate', ['help' => 'Corporate: one market, no sample content and no invented contact details; the sales CRM, city pages and extra markets start switched off.']) ?>
             <?= Form::select('theme', 'Theme', App\Services\Themes::options(), 'default', ['help' => 'Can be changed later in Website settings → Theme.']) ?>
