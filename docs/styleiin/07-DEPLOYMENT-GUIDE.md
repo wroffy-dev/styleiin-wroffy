@@ -169,7 +169,7 @@ must be green.
 After clicking **Install**:
 
 1. **Copy the encryption key** shown once into the client's password manager. It is needed to move the site to another server.
-2. Go to the sign-in address. Scan the QR code with an authenticator app, enter the code, and **save the recovery codes**.
+2. Go to the sign-in address and sign in with email and password. The authenticator step is **off by default**; turn it on under **Admin → Website settings → System → Sign-in security** (it applies to all three sites). Then scan the QR code, enter the code, and **save the recovery codes**.
 3. Until the package is imported, the homepage shows "Page not found". That is expected: a corporate install adds no pages of its own.
 
 ## 8. Add the two other sites

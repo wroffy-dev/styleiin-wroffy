@@ -25,10 +25,14 @@
             <?= Form::input('password_confirmation', 'Confirm new password', '', ['type' => 'password', 'required' => true, 'autocomplete' => 'new-password']) ?>
             <p class="help">Changing your password signs out your other sessions.</p>
         </div><div class="card-foot form-actions"><button class="btn btn-primary" type="submit">Change password</button></div></form>
-        <div class="card"><div class="card-head"><h2>Two-factor authentication</h2><?= Form::badge('ACTIVE', 'On') ?></div><div class="card-body">
+        <div class="card"><div class="card-head"><h2>Two-factor authentication</h2><?= config('app.two_factor_login') === true ? Form::badge('ACTIVE', 'On') : Form::badge('DRAFT', 'Off') ?></div><div class="card-body">
+            <?php if (config('app.two_factor_login') !== true): ?>
+            <p>You sign in with your email and password only. A Super Admin can turn the authenticator step on in Website settings → System.</p>
+            <?php else: ?>
             <p>Enabled <?= e(format_date($u['two_factor_verified_at'])) ?>. You have <strong><?= (int) $codesLeft ?></strong> unused recovery codes.</p>
             <?= Form::action('/admin/profile/recovery-codes', 'Generate new recovery codes', 'btn btn-secondary', 'Replace your recovery codes? The old ones stop working.') ?>
             <p class="help mt-1">Lost your phone? Sign in with a recovery code, or ask a Super Admin to reset your authenticator.</p>
+            <?php endif; ?>
         </div></div>
     </div>
     <div class="tab-panel" id="sessions" hidden>

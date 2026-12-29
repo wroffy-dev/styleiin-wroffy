@@ -16,10 +16,26 @@ test('anonymous /admin answers 404, never a redirect to the login screen', funct
 
 test('a half-authenticated session is sent to the MFA step', function (): void {
     $user = sign_in_as('sales');
+    App\Core\Config::set('app.two_factor_login', true);
+    try {
+        DB::update('auth_sessions', ['mfa_verified_at' => null], ['id' => Session::get('auth_sid')]);
+        Auth::reset();
+        assert_same('/auth/verify-2fa', dispatch(fake_request('GET', '/admin/leads'))->headers['Location'] ?? null);
+        DB::update('users', ['two_factor_enabled' => 0], ['id' => $user['id']]);
+        Auth::reset();
+        assert_same('/auth/setup-2fa', dispatch(fake_request('GET', '/admin/leads'))->headers['Location'] ?? null);
+    } finally {
+        App\Core\Config::set('app.two_factor_login', false);
+    }
+});
+
+test('with the authenticator step off (the default) a correct password is enough', function (): void {
+    $user = sign_in_as('sales');
+    DB::update('users', ['two_factor_enabled' => 0], ['id' => $user['id']]);
     DB::update('auth_sessions', ['mfa_verified_at' => null], ['id' => Session::get('auth_sid')]);
     Auth::reset();
-    $res = dispatch(fake_request('GET', '/admin/leads'));
-    assert_same('/auth/verify-2fa', $res->headers['Location'] ?? null);
+    assert_same(200, dispatch(fake_request('GET', '/admin/leads'))->status);
+    assert_same('/admin', dispatch(fake_request('GET', '/auth/setup-2fa'))->headers['Location'] ?? null);
 });
 
 test('a role without the permission is refused and nothing changes', function (): void {

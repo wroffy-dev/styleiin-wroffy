@@ -7,9 +7,10 @@ namespace App\Core;
 /**
  * Authentication state and authorisation checks.
  *
- * Two-factor authentication is mandatory, so "signed in" is not binary: a
- * correct password yields `mfa-setup` or `mfa-pending`, and only a verified
- * second factor yields `authenticated`. Every guard is built on state(), so a
+ * Two-factor authentication is a switch for the whole installation (Website
+ * settings → System → Sign-in security), off by default. While it is on,
+ * "signed in" is not binary: a correct password yields `mfa-setup` or
+ * `mfa-pending`, and only a verified second factor yields `authenticated`. Every guard is built on state(), so a
  * route cannot accept a half-authenticated session by forgetting a check.
  *
  * Role, permissions and status are read from the database on every request
@@ -72,10 +73,11 @@ final class Auth
         $user['session_id'] = $sid;
         unset($user['password_hash'], $user['two_factor_secret'], $user['two_factor_pending']);
 
-        if ((int) $user['two_factor_required'] === 1 && (int) $user['two_factor_enabled'] === 0) {
+        $mfa = config('app.two_factor_login') === true && (int) $user['two_factor_required'] === 1;
+        if ($mfa && (int) $user['two_factor_enabled'] === 0) {
             return self::$state = ['status' => self::MFA_SETUP, 'user' => $user];
         }
-        if ((int) $user['two_factor_required'] === 1 && $session['mfa_verified_at'] === null) {
+        if ($mfa && $session['mfa_verified_at'] === null) {
             return self::$state = ['status' => self::MFA_PENDING, 'user' => $user];
         }
         // Touch at most once a minute to keep writes down.

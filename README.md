@@ -27,7 +27,7 @@ There are no configuration files to edit and no terminal commands to run. The si
    - asks for the website address, the database details and your admin account;
    - lets you choose the secret admin sign-in address and the timezone, and whether to add demo content.
 4. **Click Install.** The installer creates the tables and your admin account. It also generates the encryption key and the cron token itself. **Copy the encryption key it shows** into a password manager.
-5. **Sign in** at your sign-in address, scan the QR code with an authenticator app (MFA is mandatory) and save the recovery codes.
+5. **Sign in** at your sign-in address, with your email and password. To also ask for an authenticator code, turn it on under Admin → Website settings → **System** → Sign-in security, then scan the QR code and save the recovery codes.
 6. **Set up the cron job.** Admin → Website settings → **System** shows the exact command and URL to copy.
 
 Once installed, `/install` no longer exists.

@@ -159,6 +159,33 @@ test('System settings rewrite the recorded values; the key needs a password', fu
     });
 });
 
+test('a Super Admin turns the authenticator step on and off; nobody else can', function () use ($uninstalled, $form): void {
+    $uninstalled(function (array $db, string $file) use ($form): void {
+        Config::set('app.key', Installer::install($form($db))['key']);
+        $post = static fn (array $body) => dispatch(fake_request('POST', '/admin/settings/system/security', $body));
+        sign_in_as('super-admin', 'boss@test.local');
+        assert_same(false, config('app.two_factor_login'), 'off after an install');
+        assert_contains('Sign-in security', dispatch(fake_request('GET', '/admin/settings'))->body);
+
+        $post(['two_factor_login' => '1']);
+        assert_same(true, (require $file)['two_factor_login']);
+        assert_same(true, config('app.two_factor_login'));
+        assert_same($db['database'], (require $file)['database']['database'], 'the other values are kept');
+
+        dispatch(fake_request('POST', '/admin/settings/system', ['url' => 'https://new.example.com', 'login_path' => 'staff-door', 'timezone' => 'Asia/Dubai']));
+        assert_same(true, (require $file)['two_factor_login'], 'saving the site address leaves it on');
+
+        sign_in_as('admin');
+        assert_same(403, $post([])->status);
+        assert_same(true, (require $file)['two_factor_login']);
+
+        sign_in_as('super-admin');
+        $post([]);
+        assert_same(false, (require $file)['two_factor_login']);
+        assert_same(2, (int) DB::value("SELECT COUNT(*) FROM audit_logs WHERE summary LIKE 'Turned the authenticator step%'"));
+    });
+});
+
 test('a corporate install has one market, no invented contacts and its theme', function () use ($uninstalled, $form): void {
     $uninstalled(function (array $db) use ($form): void {
         Installer::install($form($db, ['profile' => 'corporate', 'theme' => 'tech-shypl', 'demo' => '1']));

@@ -90,7 +90,7 @@ final class StaffController extends AdminController
             return $id;
         });
         Audit::record('created', 'User', $id, $d['email'] . ' (' . DB::value('SELECT name FROM roles WHERE id = ?', [$d['role_id']]) . ')');
-        $this->flash('Account created. Share the password securely; they will set up two-factor authentication at first sign-in.');
+        $this->flash('Account created. Share the password securely' . (config('app.two_factor_login') === true ? '; they will set up two-factor authentication at first sign-in.' : '.'));
         return $this->redirect('/admin/staff/' . $id);
     }
 

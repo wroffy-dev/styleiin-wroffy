@@ -204,6 +204,13 @@ $close = '</div><div class="card-foot form-actions"><button class="btn btn-prima
             <?= Form::select('timezone', 'Timezone', array_combine($timezones, $timezones), config('app.timezone')) ?>
         </div><div class="card-foot form-actions"><button class="btn btn-primary" type="submit">Save</button></div></form>
 
+        <?php if ($isSuperAdmin): ?>
+        <form method="post" action="/admin/settings/system/security" class="card" data-guard><?= csrf_field() ?><div class="card-body">
+            <h2>Sign-in security</h2>
+            <?= Form::toggle('two_factor_login', 'Ask for an authenticator code at sign-in', config('app.two_factor_login') === true, ['help' => 'Off: staff sign in with email and password only. On: they also enter a code from an authenticator app, and anyone who has not set one up does so at their next page load.' . (App\Core\Sites::multi() ? ' Applies to all websites, because they share this sign-in.' : '')]) ?>
+        </div><div class="card-foot form-actions"><button class="btn btn-primary" type="submit">Save</button></div></form>
+        <?php endif; ?>
+
         <?= $open('website', 'system', []) ?>
             <h2>Behind Cloudflare or a load balancer</h2>
             <?= Form::input('trusted_proxies', 'Trusted proxy IPs', $s['trusted_proxies'], ['placeholder' => '173.245.48.1, 103.21.244.1', 'help' => 'Comma-separated. Only then are visitor IPs taken from the proxy headers, for rate limits and logs. Leave blank if unsure.']) ?>

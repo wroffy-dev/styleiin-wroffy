@@ -246,6 +246,20 @@ test('staff only reach the sites they were given', function () use ($withSites, 
     });
 });
 
+test('the authenticator switch covers every site, whichever one is being edited', function () use ($withSites, $on): void {
+    $withSites(function () use ($on): void {
+        $boss = sign_in_as('super-admin');
+        DB::update('auth_sessions', ['mfa_verified_at' => null], ['user_id' => $boss['id']]);
+        App\Core\Auth::reset();
+        Session::put(Sites::SESSION_KEY, 'beta');
+        $res = dispatch($on('localhost', 'POST', '/admin/settings/system/security', ['two_factor_login' => '1']));
+        assert_same('/admin/settings#system', $res->headers['Location'] ?? null);
+        Sites::activate('main');
+        App\Core\Auth::reset();
+        assert_same('/auth/verify-2fa', dispatch($on('localhost', 'GET', '/admin'))->headers['Location'] ?? null);
+    });
+});
+
 test('staff copies in other site databases carry no passwords or MFA secrets', function () use ($withSites): void {
     $withSites(function (): void {
         $u = sign_in_as('admin');
