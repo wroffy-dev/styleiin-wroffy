@@ -316,13 +316,13 @@ test('every package page has search titles and descriptions of a usable length, 
 
 test('each package names its own site exactly, keeps the designed scrolling and uses Showcase with the official brand and logos', function () use ($build): void {
     // The official Styleiin colours (from the logo: charcoal #373435, red #FF0000; buttons use #E00000 for contrast) on all
-    // three; India uses the SHYPL fonts, Group keeps its own; each site carries its logo for light and dark backgrounds.
+    // three, and the same fonts and text sizes (client, 29 Dec 2026); each site carries its logo for light and dark backgrounds.
     $colours = ['color_primary' => '#E00000', 'color_secondary' => '#373435', 'color_accent1' => '#8C8889', 'color_accent2' => '#C9C6C7',
         'color_background' => '#FFFFFF', 'color_text' => '#373435', 'color_muted' => '#6B6768', 'color_border' => '#E3E1E2'];
-    $sora = ['heading_font' => 'Sora', 'heading_weight' => '600', 'body_font' => 'Inter', 'body_weight' => '400'];
+    $sora = ['heading_font' => 'Sora', 'heading_weight' => '600', 'body_font' => 'Inter', 'body_weight' => '400', 'base_font_size' => '16px', 'body_line_height' => '1.6', 'heading_line_height' => '1.05'];
     $styleiin = ['logo_url' => 'pkg:media/brand/styleiin-logo.png', 'logo_dark_url' => 'pkg:media/brand/styleiin-logo-light.png'];
     $brands = [
-        'styleiingroup.com' => $colours + ['heading_font' => 'Playfair Display', 'heading_weight' => '500', 'body_font' => 'Manrope', 'body_weight' => '400'] + $styleiin,
+        'styleiingroup.com' => $colours + $sora + $styleiin,
         'styleiin.com' => $colours + $sora + $styleiin,
         'shypl.in' => $colours + $sora + ['logo_url' => 'pkg:media/brand/styleiin-hyap-logo.png', 'logo_dark_url' => 'pkg:media/brand/styleiin-hyap-logo-light.png'],
     ];
@@ -339,7 +339,7 @@ test('each package names its own site exactly, keeps the designed scrolling and 
         foreach ($brands[$name] as $key => $value) {
             assert_same($value, $website[$key] ?? null, "$name: $key is the official brand value");
         }
-        assert_same([], array_diff(array_keys($website), array_merge(['site_name', 'legal_name', 'smooth_scroll', 'site_theme'], ['color_primary', 'color_secondary', 'color_accent1', 'color_accent2', 'color_background', 'color_text', 'color_muted', 'color_border', 'heading_font', 'heading_weight', 'body_font', 'body_weight', 'logo_url', 'logo_dark_url'])), "$name: no contact details or other settings");
+        assert_same([], array_diff(array_keys($website), array_merge(['site_name', 'legal_name', 'smooth_scroll', 'site_theme'], ['color_primary', 'color_secondary', 'color_accent1', 'color_accent2', 'color_background', 'color_text', 'color_muted', 'color_border', 'heading_font', 'heading_weight', 'body_font', 'body_weight', 'base_font_size', 'body_line_height', 'heading_line_height', 'logo_url', 'logo_dark_url'])), "$name: no contact details or other settings");
     }
 });
 

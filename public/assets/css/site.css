@@ -518,7 +518,7 @@ dialog.form-dialog .lead-form :is(input:not([type=checkbox], [type=radio]), sele
   .form-dialog.is-sent .cta-body { padding: 2.25rem 1rem; }
 }
 @media (prefers-reduced-motion: reduce) { .form-dialog[open], .form-dialog[open]::backdrop, .cta-loading i, .form-dialog.is-sent .form-status::before { animation: none; } }
-.dialog-close { position: absolute; top: .6rem; right: .8rem; width: 44px; height: 44px; border: 0; background: var(--surface); border-radius: 50%; font-size: 1.5rem; line-height: 1; cursor: pointer; color: var(--text); z-index: 2; }
+.dialog-close { position: absolute; top: .6rem; right: .8rem; width: 44px; height: 44px; border: 0; background: var(--surface); border-radius: 50%; font-family: inherit; font-size: 1.5rem; line-height: 1; cursor: pointer; color: var(--text); z-index: 2; }
 .popup { max-width: min(720px, calc(100vw - 2rem)); }
 .popup-body { display: grid; } .popup-body.has-image { grid-template-columns: 1fr 1.2fr; }
 .popup-image img { width: 100%; height: 100%; object-fit: cover; }

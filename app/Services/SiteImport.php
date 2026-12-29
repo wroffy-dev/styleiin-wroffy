@@ -623,10 +623,10 @@ final class SiteImport
 
     // --- site settings -------------------------------------------------------------------
 
-    /** Brand values a package may set with its theme: colours, fonts and their weights. */
+    /** Brand values a package may set with its theme: colours, fonts, their weights, the text size and line heights. */
     private const BRAND = [
         'color_primary', 'color_secondary', 'color_accent1', 'color_accent2', 'color_background', 'color_text', 'color_muted', 'color_border',
-        'heading_font', 'heading_weight', 'body_font', 'body_weight',
+        'heading_font', 'heading_weight', 'body_font', 'body_weight', 'base_font_size', 'body_line_height', 'heading_line_height',
     ];
 
     /** Logos a package may set: images in the package ("pkg:media/…"), described by the site name. */
@@ -674,6 +674,8 @@ final class SiteImport
                         $key === 'site_theme' => Themes::valid($value),
                         str_starts_with($key, 'color_') => Sanitizer::color($value) !== '',
                         str_ends_with($key, '_font') => isset(BrandStyle::FONTS[$value]),
+                        $key === 'base_font_size' => (bool) preg_match('/^(1[2-9]|2[0-4])(\.\d+)?px$/', $value),
+                        str_ends_with($key, '_line_height') => (bool) preg_match('/^[12](\.\d{1,2})?$/', $value) && (float) $value <= 2.5,
                         default => (bool) preg_match('/^[1-9]00$/', $value), // font weights
                     };
                     if (!$ok) {

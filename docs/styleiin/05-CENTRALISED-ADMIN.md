@@ -814,7 +814,7 @@ The home page keeps Hero, figures, Four areas of expertise (with an "All manufac
   - SHYPL: STYLEIIN | HYAP, the joint venture logo with the car.
   - Each site has a version for light backgrounds (the header) and one for dark backgrounds (the footer), where the charcoal letters are white and the red stays red. The files are transparent PNGs, cropped, 160 px tall, in `deploy/site-packages/<site>/media/brand/`. They were made from the supplied files (a PNG and a WebP). Ask the client for SVG originals for the sharpest result.
   - The header shows the logo 42 px tall (32 px on phones); the site name stays in the image's alt text.
-- Fonts: Styleiin India now uses the SHYPL fonts (Sora 600 headings, Inter body). SHYPL is unchanged. Styleiin Group keeps Playfair Display and Manrope.
+- Fonts: Styleiin India now uses the SHYPL fonts (Sora 600 headings, Inter body). SHYPL is unchanged. Since 29 Dec 2026 Styleiin Group uses them too (it had Playfair Display and Manrope), and the text size and line heights are the same on all three sites.
 - Packages may now set `website.logo_url` and `website.logo_dark_url` to images in the package (`pkg:media/…`). Like the share image, they apply only with "Replace everything", and the site name becomes the image description.
 - Showcase with a red brand: the glows on dark panels and the footer are quieter (red at 34–48% instead of 72–90%), and the highlighted headline word is a clear red, not pink.
 - Applied to the three dev sites. Settings backups: `redesign-backup/<site>-settings-before-brand.json` in the session scratchpad.
