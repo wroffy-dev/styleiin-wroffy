@@ -28,8 +28,10 @@ foreach ($items as $it) {
     }
 }
 $filters = $s['filters'] && count($groups) > 1;
+$first = (int) ($s['show_first'] ?? 0);
+$fold = !$editor && $first > 0 && count($items) > $first;
 ?>
-<section class="mfg mfg-gallery"<?= $filters ? ' data-mfg-filter' : '' ?>>
+<section class="mfg mfg-gallery"<?= $filters ? ' data-mfg-filter' : '' ?><?= $fold ? ' data-mfg-first="' . $first . '"' : '' ?>>
     <?= Manufacturing::head($s) ?>
     <?php if ($filters): ?>
         <div class="mfg-filters" role="group" aria-label="Filter images" hidden>
@@ -46,4 +48,5 @@ $filters = $s['filters'] && count($groups) > 1;
             </figure></li>
         <?php endforeach; ?>
     </ul>
+    <?php if ($fold): ?><p class="mfg-more" hidden><button class="btn btn-secondary" type="button"></button></p><?php endif; ?>
 </section>

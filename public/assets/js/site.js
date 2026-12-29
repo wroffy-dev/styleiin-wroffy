@@ -101,6 +101,12 @@
     if (field && fieldControls(field).every((c) => c.checkValidity())) clearFieldError(field);
   }));
 
+  // Leaving a field that has been filled in wrongly says so at once; an empty one waits for "Send".
+  document.addEventListener('focusout', (e) => {
+    const field = e.target.closest && e.target.closest('[data-lead-form] .form-field');
+    if (field && e.target.value && !e.target.checkValidity()) showFieldError(field, e.target.validationMessage);
+  });
+
   async function submitForm(form) {
     prepareForm(form);
     const status = $('.form-status', form);
@@ -126,6 +132,18 @@
         status.className = 'form-status ok';
         status.textContent = data.message || 'Thank you!';
         status.hidden = false;
+        const dialog = form.closest('#cta-dialog');
+        if (dialog) {
+          dialog.classList.add('is-sent');
+          const done = document.createElement('button');
+          done.type = 'button';
+          done.className = 'btn btn-secondary cta-done';
+          done.setAttribute('data-close-dialog', '');
+          done.textContent = 'Close';
+          status.after(done);
+        }
+        status.tabIndex = -1; // the button that had the focus is gone
+        status.focus({ preventScroll: true });
         if (window.dataLayer) window.dataLayer.push({ event: 'lead_submitted', form: form.querySelector('[name=form]').value });
         if (typeof window.gtag === 'function') window.gtag('event', 'generate_lead');
         if (typeof window.fbq === 'function') window.fbq('track', 'Lead');
@@ -168,24 +186,38 @@
     e.preventDefault();
     const key = btn.dataset.ctaForm || 'default';
     const body = $('[data-cta-dialog-body]', ctaDialog);
-    body.innerHTML = '<p class="muted">Loading…</p>';
+    const kicker = $('.cta-kicker', ctaDialog), title = $('#cta-dialog-title', ctaDialog), photo = $('.cta-photo', ctaDialog);
+    // What the enquiry is about, with the photo of the card, gallery tile or slide the button sits in.
+    kicker.textContent = '';
+    title.textContent = btn.dataset.ctaAbout || btn.dataset.ctaLabel || 'Enquiry';
+    const holder = btn.closest('.feature, figure, .hero-slide');
+    const from = holder && $('img', holder);
+    photo.hidden = !from;
+    if (from) $('img', photo).src = from.currentSrc || from.src;
+    ctaDialog.classList.toggle('has-photo', !!from);
+    ctaDialog.classList.toggle('from-slide', !!from && holder.matches('.hero-slide'));
+    ctaDialog.classList.remove('is-sent');
+    body.innerHTML = '<div class="cta-loading" role="status"><span class="sr-only">Loading the form…</span><i></i><i></i><i></i><i></i></div>';
     ctaDialog.showModal();
+    // Start at the heading, not at the close button, which would show its focus ring.
+    title.tabIndex = -1;
+    title.focus({ preventScroll: true });
     try {
       const params = new URLSearchParams({ product: btn.dataset.productId || '', label: btn.dataset.ctaLabel || '', location: btn.dataset.ctaLocation || '' });
       const res = await fetch('/forms/render/' + encodeURIComponent(key) + '?' + params, { headers: { Accept: 'text/html' } });
       if (!res.ok) throw new Error('missing');
       body.innerHTML = await res.text();
-      // What the enquiry is about (a product's name) heads the form.
-      if (btn.dataset.ctaAbout) {
-        const about = document.createElement('p');
-        about.className = 'cta-about';
-        about.textContent = btn.dataset.ctaAbout;
-        const title = body.querySelector('h2');
-        if (title) title.after(about); else body.prepend(about);
-      }
+      // The form's own name and the plan's name move up into the dialog's heading.
+      const name = $('h2', body), plan = $(':scope > .eyebrow', body);
+      const formName = name ? name.textContent : '';
+      if (!btn.dataset.ctaAbout) title.textContent = plan ? plan.textContent : (formName || title.textContent);
+      kicker.textContent = formName === title.textContent ? '' : formName;
+      if (name) name.remove();
+      if (plan) plan.remove();
       // Not the hidden trap field for bots: a visitor typing there would be taken for one.
       const first = $$('input:not([type=hidden]), select, textarea', body).find((el) => !el.closest('.hp'));
-      if (first) first.focus();
+      // On a phone the cursor would open the keyboard over the form before it has been read.
+      if (first && !matchMedia('(pointer: coarse)').matches) first.focus();
     } catch (err) {
       body.innerHTML = '<p>Sorry, the form could not be loaded. Please use the contact page.</p>';
     }
@@ -518,6 +550,27 @@
   // Each works without JavaScript; these only enhance it.
 
   // Gallery filters: the buttons appear only when they can work.
+  // Gallery with "Photos shown at first": the rest stay folded until asked for. A filter starts folded again.
+  const foldGallery = (box, open) => {
+    const first = parseInt(box.dataset.mfgFirst || '0', 10);
+    const more = $('.mfg-more', box);
+    if (!first || !more) return;
+    const list = $$('.mfg-gallery-grid > li', box).filter((li) => !li.hidden);
+    list.forEach((li, i) => li.classList.toggle('is-folded', !open && i >= first));
+    more.hidden = open || list.length <= first;
+    $('button', more).textContent = 'Show all ' + list.length + ' photos';
+  };
+  $$('[data-mfg-first]').forEach((box) => {
+    foldGallery(box, false);
+    $('.mfg-more button', box).addEventListener('click', () => {
+      const next = $('.mfg-gallery-grid > li.is-folded:not([hidden])', box);
+      foldGallery(box, true);
+      // On to the first photo that has just appeared: the button that had the focus is gone.
+      const zoom = next && $('.mfg-zoom', next);
+      if (zoom) zoom.focus({ preventScroll: true });
+    });
+  });
+
   $$('[data-mfg-filter]').forEach((box) => {
     const bar = $('.mfg-filters', box);
     if (!bar) return;
@@ -532,7 +585,10 @@
       let k = 0;
       $$('[data-group]', box).forEach((li) => {
         li.hidden = f !== '' && li.dataset.group !== f;
-        if (!li.hidden && !still && li.animate) {
+      });
+      foldGallery(box, false);
+      $$('[data-group]', box).forEach((li) => {
+        if (!li.hidden && !li.classList.contains('is-folded') && !still && li.animate) {
           li.animate([{ opacity: 0, transform: 'translateY(16px) scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 500, delay: 40 * k++, easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'backwards' });
         }
       });
@@ -548,7 +604,7 @@
     const svg = (d) => '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>';
     let dlg = null;
     let at = 0;
-    const shown = () => items.filter((li) => !li.hidden);
+    const shown = () => items.filter((li) => !li.hidden && !li.classList.contains('is-folded'));
     const show = (li) => {
       const img = $('img', li);
       const cap = $('figcaption, h3', li);

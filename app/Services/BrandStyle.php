@@ -32,13 +32,16 @@ final class BrandStyle
      * to Google, so visitors' addresses are not shared and the page waits on one host
      * less. Each entry gives the file and the weights it covers (a variable font covers a
      * range). A font or weight not listed here still loads from Google Fonts.
+     *
+     * The last two are the stand-in shown until the file arrives: a system font, scaled to
+     * the same width so that lines break in the same places and the page does not jump.
      */
     public const LOCAL_FONTS = [
-        'Inter' => ['inter-latin.woff2', 100, 900],
-        'Manrope' => ['manrope-latin.woff2', 200, 800],
-        'Playfair Display' => ['playfair-display-latin-500.woff2', 500, 500],
-        'Inter Tight' => ['inter-tight-latin-700.woff2', 700, 700],
-        'Sora' => ['sora-latin-600.woff2', 600, 600],
+        'Inter' => ['inter-latin.woff2', 100, 900, 'local("Arial"), local("ArialMT")', '107.4%'],
+        'Manrope' => ['manrope-latin.woff2', 200, 800, 'local("Arial"), local("ArialMT")', '103.8%'],
+        'Playfair Display' => ['playfair-display-latin-500.woff2', 500, 500, 'local("Georgia")', '101.7%'],
+        'Inter Tight' => ['inter-tight-latin-700.woff2', 700, 700, 'local("Arial Bold"), local("Arial-BoldMT")', '96.8%'],
+        'Sora' => ['sora-latin-600.woff2', 600, 600, 'local("Arial Bold"), local("Arial-BoldMT")', '108.8%'],
     ];
 
     /** The characters in the local files: Google Fonts' "latin" subset. */
@@ -50,7 +53,7 @@ final class BrandStyle
         $local = '';
         $preload = '';
         foreach ($families as $font => $weights) {
-            [$file, $min, $max] = self::LOCAL_FONTS[$font] ?? ['', 0, 0];
+            [$file, $min, $max, $standIn, $scale] = self::LOCAL_FONTS[$font] ?? ['', 0, 0, '', ''];
             $covered = $file !== '' && is_file(BASE_PATH . '/public/assets/fonts/' . $file)
                 && min($weights) >= $min && max($weights) <= $max;
             if (!$covered) {
@@ -58,10 +61,12 @@ final class BrandStyle
             }
             $url = '/assets/fonts/' . $file;
             $local .= '@font-face{font-family:"' . $font . '";font-style:normal;font-weight:' . ($min === $max ? $min : $min . ' ' . $max)
-                . ';font-display:swap;src:url(' . $url . ') format("woff2");unicode-range:' . self::LATIN . '}';
-            // The body text font is needed for the first paint; headings can follow.
-            if ($font === $site['body_font']) {
-                $preload = '<link rel="preload" href="' . e($url) . '" as="font" type="font/woff2" crossorigin>';
+                . ';font-display:swap;src:url(' . $url . ') format("woff2");unicode-range:' . self::LATIN . '}'
+                . '@font-face{font-family:"' . $font . ' stand-in";src:' . $standIn . ';size-adjust:' . $scale . ($min === $max ? ';font-weight:' . $min : '') . '}';
+            // Both are needed for the first paint. A heading font that came later made the page
+            // jump: page titles wrapped differently in the stand-in font.
+            if (in_array($font, [$site['body_font'], $site['heading_font']], true)) {
+                $preload .= '<link rel="preload" href="' . e($url) . '" as="font" type="font/woff2" crossorigin>';
             }
             unset($families[$font]);
         }
@@ -102,7 +107,7 @@ final class BrandStyle
 
     public static function css(array $s): string
     {
-        $font = static fn (string $f) => isset(self::FONTS[$f]) && $f !== 'System UI' ? '"' . $f . '", ' : '';
+        $font = static fn (string $f) => isset(self::FONTS[$f]) && $f !== 'System UI' ? '"' . $f . '", ' . (isset(self::LOCAL_FONTS[$f]) ? '"' . $f . ' stand-in", ' : '') : '';
         $stack = 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
         $vars = [
             '--brand' => self::color($s['color_primary'], '#0061FF'),

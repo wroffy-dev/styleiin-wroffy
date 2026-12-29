@@ -62,9 +62,17 @@ $canvas = !empty($builderCanvas);
 <?php if (!$canvas): ?>
 <?= View::partial('site/partials/popups') ?>
 <?php endif; ?>
-<dialog class="form-dialog" id="cta-dialog" aria-label="Enquiry form">
+<dialog class="form-dialog" id="cta-dialog" aria-labelledby="cta-dialog-title">
     <button class="dialog-close" type="button" data-close-dialog aria-label="Close">&times;</button>
-    <div data-cta-dialog-body></div>
+    <div class="cta-aside">
+        <div class="cta-photo" hidden><img alt="" decoding="async"></div>
+        <div class="cta-aside-text">
+            <p class="cta-kicker"></p>
+            <h2 id="cta-dialog-title">Enquiry</h2>
+            <p class="cta-lead">Fill in the form and we will get back to you.</p>
+        </div>
+    </div>
+    <div class="cta-body" data-cta-dialog-body></div>
 </dialog>
 <?php if ($canvas): ?>
 <script nonce="<?= e(nonce()) ?>" src="<?= e(asset('js/builder-canvas.js')) ?>"></script>

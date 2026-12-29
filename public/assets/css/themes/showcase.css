@@ -28,13 +28,13 @@
 
 /* --- type ------------------------------------------------------------------------- */
 h1, h2 { letter-spacing: -.025em; }
-h2, .section-title, .mfg-head h2 { font-size: clamp(1.9rem, 3.6vw, 3rem); line-height: 1.06; }
+h2, .section-title, .mfg-head h2 { font-size: clamp(1.75rem, 3.6vw, 3rem); line-height: 1.12; }
 h3 { letter-spacing: -.015em; }
 .section-intro, .lead, .mfg-head p { font-size: 1.125rem; }
 .section-head, .mfg-head { margin-bottom: clamp(2rem, 4vw, 3.25rem); }
 
 /* Eyebrow: a small pill label above headings. */
-.eyebrow { display: inline-flex; align-items: center; gap: .5rem; padding: .4rem .85rem; border-radius: 999px; background: var(--surface); border: 1px solid color-mix(in srgb, var(--secondary) 9%, transparent); color: color-mix(in srgb, var(--s-accent, var(--brand)) 82%, #000); font-size: .8rem; font-weight: 700; letter-spacing: .1em; line-height: 1.2; margin-bottom: 1.25rem; }
+.eyebrow { display: inline-flex; align-items: center; gap: .5rem; padding: .4rem .85rem; border-radius: 999px; background: var(--surface); border: 1px solid color-mix(in srgb, var(--secondary) 9%, transparent); color: color-mix(in srgb, var(--s-accent, var(--brand)) 82%, #000); font-size: .8125rem; font-weight: 700; letter-spacing: .1em; line-height: 1.2; margin-bottom: 1.25rem; }
 .eyebrow::before { content: ""; width: .4rem; height: .4rem; border-radius: 50%; background: currentColor; flex-shrink: 0; }
 .preset-muted .eyebrow { background: var(--bg); }
 
@@ -222,7 +222,7 @@ a.icon-card:hover { transform: none; box-shadow: none; }
 .preset-dark .cta, .preset-brand .cta { background: transparent; padding: 0; }
 
 /* --- forms ------------------------------------------------------------------------ */
-.lead-form input:not([type=checkbox]):not([type=radio]), .lead-form select, .lead-form textarea { border-radius: 12px; border-color: transparent; background: var(--surface); padding-block: .8rem; transition: border-color .2s, background-color .2s, box-shadow .2s; }
+.lead-form input:not([type=checkbox]):not([type=radio]), .lead-form select, .lead-form textarea { border-radius: 12px; border-color: color-mix(in srgb, var(--text) 55%, var(--bg)); background: var(--surface); padding-block: .8rem; transition: border-color .2s, background-color .2s, box-shadow .2s; }
 .lead-form input:focus, .lead-form select:focus, .lead-form textarea:focus { background: var(--bg); border-color: var(--brand); }
 .lead-form .invalid input, .lead-form .invalid select, .lead-form .invalid textarea { border-color: #d93a3a; background: var(--bg); }
 .form-block-form.card, .form-block .card { border: 0; box-shadow: var(--shadow-lg); border-radius: var(--card-radius); }
@@ -426,6 +426,14 @@ html .page-hero::before, html .mfg-stats .mfg-grid::before { background: var(--a
 .mfg-gallery-grid figure > img { border-radius: 0; mix-blend-mode: multiply; }
 .mfg-gallery-grid figcaption { position: relative; z-index: 2; margin: 0; padding: .85rem 1rem .95rem; background: var(--s-card, var(--bg)); color: var(--text); font-size: .9rem; text-align: left; }
 .mfg-enquire { padding: 0 1rem 1rem; background: var(--s-card, var(--bg)); }
+/* "Enquire now" is the step the page leads to: brand red, filled on hover. */
+:is(.feature-enquire, .mfg-enquire .btn) { color: color-mix(in srgb, var(--brand) 82%, #000); border-color: color-mix(in srgb, var(--brand) 45%, transparent); }
+:is(.feature-enquire, .mfg-enquire .btn):hover { background: var(--brand); border-color: var(--brand); color: #fff; }
+@media (max-width: 600px) {
+  .mfg-gallery-grid figcaption { padding: .7rem .75rem .75rem; font-size: .875rem; line-height: 1.4; }
+  .mfg-enquire { padding: 0 .75rem .75rem; }
+  .mfg-enquire .btn { width: 100%; padding-inline: .5rem; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .features .feature, .features .feature::before, .feature-media img, .feature-media.is-icon > span, .mfg-gallery-grid figure, .mfg-gallery-grid figure > img { transition: none !important; }

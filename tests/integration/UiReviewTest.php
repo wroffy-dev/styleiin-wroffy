@@ -93,6 +93,8 @@ test('fonts with a local copy load from this site; other fonts still come from G
     assert_contains('font-weight:100 900', $local, 'the variable font covers every weight');
     assert_contains('/assets/fonts/sora-latin-600.woff2', $local);
     assert_contains('<link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>', $local, 'the body font is preloaded');
+    assert_contains('<link rel="preload" href="/assets/fonts/sora-latin-600.woff2"', $local, 'and the heading font: a late one made page titles wrap twice');
+    assert_contains('font-family:"Sora stand-in"', $local, 'a system font of the same width stands in until the file arrives');
     assert_not_contains('fonts.googleapis.com', $local, 'nothing is asked of Google');
 
     $mixed = App\Services\BrandStyle::fontLinks(['body_font' => 'Inter', 'body_weight' => '400', 'heading_font' => 'Sora', 'heading_weight' => '800']);
@@ -102,4 +104,14 @@ test('fonts with a local copy load from this site; other fonts still come from G
     $google = App\Services\BrandStyle::fontLinks(['body_font' => 'Lora', 'body_weight' => '400', 'heading_font' => 'Lora', 'heading_weight' => '700']);
     assert_contains('fonts.googleapis.com/css2?family=Lora', $google);
     assert_not_contains('@font-face', $google);
+});
+
+test('a long gallery shows its first photos and offers the rest', function () use ($render): void {
+    $images = array_map(static fn (int $i) => ['image' => "/assets/img/$i.jpg", 'alt' => "Photo $i", 'caption' => "Part $i", 'group' => ''], range(1, 8));
+    $html = $render('automotive_gallery', ['images' => $images, 'show_first' => '6']);
+    assert_contains('data-mfg-first="6"', $html);
+    assert_contains('<p class="mfg-more" hidden>', $html, 'the button appears only when the script can work it');
+    assert_same(8, substr_count($html, '<figure>'), 'without the script every photo shows');
+    assert_not_contains('data-mfg-first', $render('automotive_gallery', ['images' => $images]), 'all photos unless set');
+    assert_not_contains('data-mfg-first', $render('automotive_gallery', ['images' => array_slice($images, 0, 6), 'show_first' => '6']), 'no button when there is nothing more to show');
 });

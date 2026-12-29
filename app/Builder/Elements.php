@@ -768,6 +768,7 @@ final class Elements
                     ]]),
                     C::c('text', 'enquiry_label', 'Enquiry button under each photo', '', ['max' => 40, 'help' => 'Optional, e.g. "Enquire now". It opens the form below in a dialog; the photo\'s caption is stored with the enquiry.']),
                     C::c('form', 'enquiry_form', 'Enquiry button: form', ''),
+                    C::c('choose', 'show_first', 'Photos shown at first', '0', ['choices' => ['0' => 'All', '6' => '6', '9' => '9', '12' => '12', '18' => '18'], 'help' => 'A button under the gallery shows the rest. Keeps long galleries short, above all on phones.']),
                     C::c('switch', 'filters', 'Show filter buttons', true),
                     C::c('text', 'all_label', 'Label for "all"', 'All', ['max' => 40, 'showWhen' => ['filters' => [true]]]),
                     $columns('3', ['2' => '2', '3' => '3', '4' => '4']),
