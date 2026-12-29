@@ -2,7 +2,7 @@
 use App\Cms\Icons;
 use App\Http\Form;
 ?>
-<?= App\Core\View::partial('admin/partials/page-head', ['heading' => 'Staff', 'sub' => 'Two-factor authentication is required for every account.', 'actions' => '<a class="btn btn-primary" href="/admin/staff/new">' . Icons::svg('user-plus', 'icon', 16) . ' Add staff</a> <a class="btn btn-secondary" href="/admin/staff/roles">Roles & permissions</a>']) ?>
+<?= App\Core\View::partial('admin/partials/page-head', ['heading' => 'Staff', 'sub' => config('app.two_factor_login') === true ? 'Two-factor authentication is required for every account.' : 'Two-factor authentication is off. A Super Admin can turn it on in Website settings → System.', 'actions' => '<a class="btn btn-primary" href="/admin/staff/new">' . Icons::svg('user-plus', 'icon', 16) . ' Add staff</a> <a class="btn btn-secondary" href="/admin/staff/roles">Roles & permissions</a>']) ?>
 <div class="card"><div class="table-wrap"><table class="table">
     <thead><tr><th>Name</th><th>Role</th><th>Two-factor</th><th class="hide-sm">Open leads</th><th class="hide-sm">Last sign-in</th><th>Status</th></tr></thead>
     <tbody><?php foreach ($rows as $u): ?>

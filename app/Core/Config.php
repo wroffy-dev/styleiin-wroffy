@@ -58,6 +58,8 @@ final class Config
                 'key' => (string) ($site['key'] ?? ''),
                 'timezone' => (string) ($site['timezone'] ?? 'Asia/Kolkata'),
                 'login_path' => '/' . trim((string) ($site['login_path'] ?? Installation::DEFAULT_LOGIN_PATH), '/'),
+                // The authenticator step at sign-in: one switch for the whole installation, off unless turned on.
+                'two_factor_login' => ($site['two_factor_login'] ?? false) === true,
                 'cron_secret' => (string) ($site['cron_secret'] ?? ''),
                 'canonical_host_redirect' => true,
                 'upload_dir' => BASE_PATH . '/storage/uploads',

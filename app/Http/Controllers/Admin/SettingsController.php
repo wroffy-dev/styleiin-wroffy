@@ -217,6 +217,23 @@ final class SettingsController extends AdminController
         return $this->redirect('/admin/settings#system');
     }
 
+    /** Turn the authenticator step at sign-in on or off, for every site of the installation. Super Admin only. */
+    public function saveSecurity(): Response
+    {
+        $this->authorize('settings.manage');
+        if (($this->user()['role_slug'] ?? '') !== 'super-admin') {
+            throw HttpException::forbidden();
+        }
+        $before = config('app.two_factor_login') === true;
+        $on = $this->request->str('two_factor_login') === '1';
+        Installation::write(['two_factor_login' => $on]);
+        Audit::record('updated', 'Settings', 'system', 'Turned the authenticator step at sign-in ' . ($on ? 'on' : 'off'), ['authenticator_step' => $before], ['authenticator_step' => $on]);
+        $this->flash($on
+            ? 'Authenticator is on. Staff now need a code from their authenticator app to sign in.'
+            : 'Authenticator is off. Staff sign in with their email and password only.');
+        return $this->redirect('/admin/settings#system');
+    }
+
     /** Apply database updates shipped with new code (same as the console "migrate"). */
     public function migrate(): Response
     {
