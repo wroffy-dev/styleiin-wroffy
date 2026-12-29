@@ -463,18 +463,18 @@ dialog { border: 0; padding: 0; border-radius: calc(var(--card-radius) * 1.25); 
 dialog::backdrop { background: rgb(11 27 52 / .55); backdrop-filter: blur(3px); }
 /* Enquiry dialog: what it is about (with its photo) on the left, the form on the right.
    On a phone it is a sheet from the bottom, with the photo small and "Send" always in reach. */
-.form-dialog { --dlg-panel: var(--dark-panel, var(--secondary)); max-width: min(900px, calc(100vw - 2rem)); max-height: min(44rem, calc(100dvh - 2rem)); overflow: hidden; }
-.form-dialog[open] { display: grid; grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); animation: dlg-in .35s cubic-bezier(.22, 1, .36, 1); }
+.form-dialog { --dlg-panel: var(--dark-panel, var(--secondary)); max-width: min(940px, calc(100vw - 2rem)); max-height: min(44rem, calc(100dvh - 2rem)); overflow: hidden; }
+.form-dialog[open] { display: grid; grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); animation: dlg-in .35s cubic-bezier(.22, 1, .36, 1); }
 .form-dialog[open]::backdrop { animation: dlg-fade .25s ease-out; }
 @keyframes dlg-in { from { opacity: 0; transform: translateY(18px) scale(.98); } }
 @keyframes dlg-fade { from { opacity: 0; } }
 .cta-aside { display: flex; flex-direction: column; min-height: 0; background: var(--dlg-panel); color: #fff; }
-.cta-photo { flex: 1 1 auto; min-height: 13rem; position: relative; overflow: hidden; }
+.cta-photo { flex: none; aspect-ratio: 4 / 3; position: relative; overflow: hidden; } /* the shape of the product photos: the whole part shows */
 .cta-photo[hidden] { display: none; }
 .cta-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.form-dialog.from-slide .cta-photo img { object-position: 82% 50%; } /* a slide's part sits on its right */
+.form-dialog.from-slide .cta-photo img { object-position: 100% 50%; } /* a slide's part sits on its right */
 #cta-dialog-title:focus { outline: none; }
-.cta-aside-text { padding: 1.6rem 1.75rem 1.85rem; }
+.cta-aside-text { margin-block: auto; padding: 1.6rem 1.75rem 1.85rem; }
 .form-dialog:not(.has-photo) .cta-aside-text { margin-top: auto; }
 .cta-kicker { margin: 0 0 .5rem; font-size: .8125rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: rgb(255 255 255 / .8); }
 .cta-kicker:empty { display: none; }
@@ -503,8 +503,8 @@ dialog.form-dialog .lead-form :is(input:not([type=checkbox], [type=radio]), sele
   .form-dialog[open] { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); animation-name: dlg-up; }
   @keyframes dlg-up { from { transform: translateY(100%); } }
   .cta-aside { flex-direction: row; align-items: center; gap: .9rem; padding: .9rem 4rem .9rem 1rem; }
-  .cta-photo { flex: 0 0 4.25rem; min-height: 0; height: 4.25rem; border-radius: 14px; }
-  .cta-aside-text { padding: 0; min-width: 0; }
+  .cta-photo { flex: 0 0 5.6rem; height: 4.2rem; border-radius: 12px; }
+  .cta-aside-text { margin: 0; padding: 0; min-width: 0; }
   .form-dialog:not(.has-photo) .cta-aside-text { margin: .25rem 0; }
   .cta-kicker { margin-bottom: .2rem; }
   .form-dialog h2 { margin: 0; font-size: 1.125rem; }
@@ -530,11 +530,15 @@ dialog.form-dialog .lead-form :is(input:not([type=checkbox], [type=radio]), sele
 /* responsive helpers from the Design panel */
 @media (min-width: 1025px) { .hide-desktop { display: none !important; } }
 @media (min-width: 641px) and (max-width: 1024px) { .hide-tablet { display: none !important; } }
+/* The menu button is for phones and tablets. A small or zoomed laptop window keeps the full
+   menu down to 900px; site.js folds it earlier when it does not fit beside the logo. */
+@media (max-width: 900px), (max-width: 1024px) and (pointer: coarse) {
+  .main-nav, .hide-mobile { display: none; }
+  .nav-toggle { display: inline-flex; }
+}
 @media (max-width: 1024px) {
   .cols-4, .cols-5, .cols-6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .main-nav, .hide-mobile { display: none; }
-  .nav-toggle { display: inline-flex; }
   .hero-split .hero-inner, .split, .form-block, .product-layout { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
   .hero-split.image-left .hero-content, .split.image-left .split-content { order: 0; }
   .article-layout.with-sidebar { grid-template-columns: minmax(0, 1fr); }

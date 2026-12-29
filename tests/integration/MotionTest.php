@@ -155,6 +155,9 @@ test('a hero with more slides becomes a slideshow; without them its markup is un
     assert_not_contains('hero-clear', $html);
     $clear = $renderOne('block.hero', $hero + ['slides' => $slides, 'look' => 'clear']);
     assert_same(2, substr_count($clear, ' hero-clear'), 'the clear look covers every slide');
+    assert_not_contains('hero-whole', $clear);
+    assert_same(1, substr_count($renderOne('block.hero', $hero + ['slides' => $slides, 'photo_fit' => 'slides']), ' hero-whole'), 'whole parts on the extra slides only');
+    assert_same(2, substr_count($renderOne('block.hero', $hero + ['slides' => $slides, 'photo_fit' => 'all', 'photo_height' => 'medium']), ' hero-whole'), 'or on every slide');
 
     $text = $renderOne('block.hero', ['layout' => 'content', 'slides' => $slides, 'look' => 'clear'] + $hero);
     assert_not_contains('hero-clear', $text, 'a hero without a photo has no clear look');

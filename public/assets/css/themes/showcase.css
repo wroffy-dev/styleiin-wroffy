@@ -68,6 +68,26 @@ h3 { letter-spacing: -.015em; }
 .main-nav > ul > li > a:hover, .main-nav > ul > li > a.active { color: var(--text); background: var(--surface); }
 .main-nav > ul > li > a[aria-current] { background: var(--surface-2); }
 .header-actions .btn { border-radius: 999px; padding-inline: 1.2rem; }
+/* Laptops, and larger screens with display scaling: the row draws closer together so that the full menu fits. */
+@media (max-width: 1360px) {
+  .header-inner { gap: 1rem; }
+  .site-header :is(.logo, .bx-logo) img { height: 34px; }
+  .main-nav > ul { gap: 0; }
+  .main-nav > ul > li > a { padding: .5rem .65rem; font-size: .9375rem; }
+  .header-actions .btn { padding: .6rem 1rem; font-size: .9375rem; }
+}
+@media (max-width: 1150px) {
+  .header-inner { gap: .6rem; }
+  .site-header :is(.logo, .bx-logo) img { height: 28px; }
+  .main-nav > ul > li > a { padding: .5rem .5rem; font-size: .875rem; }
+  .main-nav .caret { margin-left: -.1rem; }
+  .header-actions .btn { padding: .55rem .85rem; font-size: .875rem; }
+}
+@media (max-width: 1000px) {
+  .site-header :is(.logo, .bx-logo) img { height: 25px; }
+  .main-nav > ul > li > a { padding-inline: .4rem; }
+  .main-nav .caret { display: none; }
+}
 .submenu { border-radius: 18px; padding: .5rem; }
 .submenu a { border-radius: 12px; }
 .submenu-icon { border-radius: 10px; }
@@ -109,6 +129,8 @@ h3 { letter-spacing: -.015em; }
    well as its width, so on a 1366 × 657 laptop the call to action is visible without scrolling.
    The text-only header of an inner page stays short, so the page's content starts on screen. */
 .block-hero :is(.hero-bg, .hero-split:has(> .hero-inner > .hero-media)) { min-height: clamp(28rem, calc(100svh - var(--header-h) - 2 * var(--frame)), 54rem); }
+.block-hero .hero.hero-medium:is(.hero-bg, .hero-split:has(> .hero-inner > .hero-media)) { min-height: clamp(24rem, 60svh, 38rem); } /* an inner page: the content below stays in view */
+.block-hero .hero.hero-low:is(.hero-bg, .hero-split:has(> .hero-inner > .hero-media)) { min-height: clamp(20rem, 46svh, 28rem); }
 .block-hero .hero-split:has(> .hero-inner > .hero-media) .hero-inner,
 .block-hero .hero-bg .hero-inner { padding-block: clamp(2.5rem, 9svh, 7rem) clamp(2rem, 6svh, 4.5rem); }
 .block-hero :is(.hero-bg, .hero-split:has(> .hero-inner > .hero-media)) .hero-title { font-size: var(--s-h, clamp(2.4rem, min(5.6vw, 8.4svh), 5.2rem)); max-width: 13em; }
@@ -123,9 +145,26 @@ h3 { letter-spacing: -.015em; }
 .block-hero .hero.hero-clear:is(.hero-bg, .hero-split:has(> .hero-inner > .hero-media)) .hero-title { font-size: var(--s-h, clamp(1.75rem, 2.9vw, 2.75rem)); line-height: 1.12; letter-spacing: -.02em; max-width: 20em; margin-bottom: 1.25rem; text-shadow: 0 1px 14px rgb(0 0 0 / .45); }
 .block-hero .hero.hero-clear:is(.hero-bg, .hero-split:has(> .hero-inner > .hero-media)) .btn-primary { background: rgb(12 11 12 / .28); border-color: rgb(255 255 255 / .75); color: #fff; }
 .block-hero .hero.hero-clear:is(.hero-bg, .hero-split:has(> .hero-inner > .hero-media)) .btn-primary:hover { background: #fff; color: var(--secondary); }
+/* With a line of text the shade reaches higher, and the text is almost white. */
+.block-hero .hero.hero-clear:has(.hero-text):is(.hero-bg, .hero-split:has(> .hero-inner > .hero-media))::after { background: linear-gradient(to top, rgb(12 11 12 / .42) 0%, rgb(12 11 12 / 0) 45%), linear-gradient(to right, rgb(12 11 12 / .84) 0%, rgb(12 11 12 / .72) 30%, rgb(12 11 12 / .34) 52%, rgb(12 11 12 / 0) 74%); }
+.block-hero .hero.hero-clear:is(.hero-bg, .hero-split:has(> .hero-inner > .hero-media)) .hero-text { max-width: 34rem; color: rgb(255 255 255 / .94); text-shadow: 0 1px 12px rgb(0 0 0 / .5); }
 @media (max-width: 900px) {
+  .block-hero .hero.hero-clear:has(.hero-text):is(.hero-bg, .hero-split:has(> .hero-inner > .hero-media))::after { background: linear-gradient(to top, rgb(12 11 12 / .86) 0%, rgb(12 11 12 / .66) 45%, rgb(12 11 12 / .08) 88%); }
   .block-hero .hero.hero-clear:is(.hero-bg, .hero-split:has(> .hero-inner > .hero-media))::after { background: linear-gradient(to top, rgb(12 11 12 / .8) 0%, rgb(12 11 12 / .5) 26%, transparent 50%); }
   .block-hero .hero.hero-clear .btn-row .btn { flex: 0 1 auto; }
+}
+/* "The whole part": a product cut out on a dark ground is never cropped. It stands on the right, the ground runs on to the left. */
+.block-hero .hero.hero-whole.hero-split:has(> .hero-inner > .hero-media) .hero-media { background: #0f0e11; }
+.block-hero .hero.hero-whole.hero-split:has(> .hero-inner > .hero-media) .hero-media img { object-fit: contain; object-position: 100% 50%; }
+@media (min-width: 901px) {
+  /* The photo (16:9, as tall as the banner) fades into the ground at its left edge. */
+  .block-hero .hero.hero-whole.hero-split:has(> .hero-inner > .hero-media) .hero-media { container-type: size; }
+  .block-hero .hero.hero-whole.hero-split:has(> .hero-inner > .hero-media) .hero-media img { --edge: max(0px, 100cqw - 177.8cqh); -webkit-mask-image: linear-gradient(to right, transparent var(--edge), #000 calc(var(--edge) + 12rem)); mask-image: linear-gradient(to right, transparent var(--edge), #000 calc(var(--edge) + 12rem)); }
+}
+@media (max-width: 900px) {
+  .block-hero .hero.hero-whole.hero-split:has(> .hero-inner > .hero-media) .hero-media { bottom: 11.5rem; }
+  .block-hero .hero.hero-whole.hero-split:has(> .hero-inner > .hero-media) .hero-media img { object-fit: cover; object-position: 100% 50%; aspect-ratio: auto; }
+  .block-hero .hero.hero-whole.hero-split:has(> .hero-inner > .hero-media) { background: #0f0e11; }
 }
 
 /* Everything on a dark ground: hero panels, dark sections, calls to action. */
@@ -378,8 +417,8 @@ html .page-hero::before, html .mfg-stats .mfg-grid::before { background: var(--a
 .cms-section:is(.preset-dark, .preset-brand, .preset-gradient) .cta { box-shadow: none; }
 
 /* Header logo: the company logos are wide wordmarks, so a little taller than the default 36px. */
-.site-header :is(.logo, .bx-logo) img { height: 42px; }
-@media (max-width: 600px) { .site-header :is(.logo, .bx-logo) img { height: 32px; } }
+@media (min-width: 1361px) { .site-header :is(.logo, .bx-logo) img { height: 42px; } }
+@media (max-width: 900px) { .site-header :is(.logo, .bx-logo) img { height: 32px; } }
 
 /* --- cards: lift, light and line --------------------------------------------------------
    Feature cards and gallery tiles rise a little under the pointer, a brand line draws across

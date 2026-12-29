@@ -10,7 +10,10 @@
   if (headerRow && $('.main-nav', headerRow)) {
     const fit = () => {
       headerRow.classList.remove('header-compact');
-      if (headerRow.scrollWidth > headerRow.clientWidth + 1) headerRow.classList.add('header-compact');
+      // The last item may not reach into the row's side padding either.
+      const last = $('.header-actions', headerRow) || headerRow.lastElementChild;
+      const edge = headerRow.getBoundingClientRect().right - parseFloat(getComputedStyle(headerRow).paddingRight);
+      if (headerRow.scrollWidth > headerRow.clientWidth + 1 || last.getBoundingClientRect().right > edge + 1) headerRow.classList.add('header-compact');
     };
     fit();
     window.addEventListener('resize', fit, { passive: true });

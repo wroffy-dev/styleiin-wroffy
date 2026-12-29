@@ -13,9 +13,11 @@ $isBg = $layout === 'backgroundImage' && $c['image'] !== '';
 $slides = $hasImage ? array_values(array_filter((array) ($c['slides'] ?? []), static fn ($s) => (string) ($s['image'] ?? '') !== '')) : [];
 $total = count($slides) + 1;
 $clear = ($hasImage || $isBg) && ($c['look'] ?? '') === 'clear' ? ' hero-clear' : '';
+$clear .= ($hasImage || $isBg) && in_array($c['photo_height'] ?? '', ['medium', 'low'], true) ? ' hero-' . $c['photo_height'] : '';
+$whole = $hasImage ? (string) ($c['photo_fit'] ?? '') : '';
 ?>
 <?php if ($slides): ?><div class="hero-slider" data-hero-slider data-autoplay="<?= (int) ($c['slide_seconds'] ?? 6) * 1000 ?>" role="group" aria-roledescription="carousel" aria-label="Highlights"><?php endif; ?>
-<div class="hero<?= $slides ? ' hero-slide is-active' : '' ?><?= $isBg ? ' hero-bg' : '' ?><?= $clear ?><?= $twoCol ? ' hero-split' : '' ?><?= $hasImage && $c['image_side'] === 'left' ? ' image-left' : '' ?> align-<?= e($twoCol ? 'left' : $c['align']) ?>"<?= $twoCol ? ' style="--split:' . $split . '%"' : '' ?>>
+<div class="hero<?= $slides ? ' hero-slide is-active' : '' ?><?= $isBg ? ' hero-bg' : '' ?><?= $clear ?><?= $whole === 'all' ? ' hero-whole' : '' ?><?= $twoCol ? ' hero-split' : '' ?><?= $hasImage && $c['image_side'] === 'left' ? ' image-left' : '' ?> align-<?= e($twoCol ? 'left' : $c['align']) ?>"<?= $twoCol ? ' style="--split:' . $split . '%"' : '' ?>>
     <?php if ($isBg): ?><div class="hero-bg-image"><?= Ui::img($c['image'], '', '', false) ?></div><?php endif; ?>
     <div class="container hero-inner">
         <div class="hero-content">
@@ -47,7 +49,7 @@ $clear = ($hasImage || $isBg) && ($c['look'] ?? '') === 'clear' ? ' hero-clear' 
 </div>
 <?php if ($slides): ?>
     <?php foreach ($slides as $i => $s): ?>
-        <div class="hero hero-slide<?= $clear ?> hero-split<?= $c['image_side'] === 'left' ? ' image-left' : '' ?> align-left" style="--split:<?= $split ?>%">
+        <div class="hero hero-slide<?= $clear ?><?= $whole !== '' ? ' hero-whole' : '' ?> hero-split<?= $c['image_side'] === 'left' ? ' image-left' : '' ?> align-left" style="--split:<?= $split ?>%">
             <div class="container hero-inner">
                 <div class="hero-content">
                     <?php if ((string) ($s['eyebrow'] ?? '') !== ''): ?><p class="eyebrow"><?= e($s['eyebrow']) ?></p><?php endif; ?>
